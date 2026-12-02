@@ -180,7 +180,47 @@
         let currentLang = 'uz';
         let selectedCountry = null;
         let allCountriesList = [];
+let worldBankData = {};
 
+async function loadWorldBankData() {
+    try {
+        const response = await fetch(
+            "https://ekoproblem.netlify.app/.netlify/functions/eco-data"
+        );
+
+        if (!response.ok) {
+            throw new Error("World Bank API ishlamadi");
+        }
+
+        const data = await response.json();
+
+        if (!data.success || !data.countries) {
+            throw new Error("Ma'lumot formati noto‘g‘ri");
+        }
+
+        worldBankData = data.countries;
+
+        allCountriesList.forEach(feature => {
+            feature.__profile = getCountryProfile(feature);
+        });
+
+        if (selectedCountry) {
+            const updatedFeature = allCountriesList.find(
+                feature => feature.__profile.iso === selectedCountry.iso
+            );
+
+            if (updatedFeature) {
+                selectedCountry = updatedFeature.__profile;
+                renderCountryPanel(selectedCountry);
+            }
+        }
+
+        console.log("World Bank ma'lumotlari yuklandi!");
+
+    } catch (error) {
+        console.error("World Bank xatosi:", error);
+    }
+}
         const uiText = {
             uz: {
                 aboutBtn: "Sayt haqida",
@@ -409,36 +449,45 @@
                 }
             }
         };
+function getCountryProfile(feature) {
+    const props = feature.properties || {};
+    const iso = (props.ISO_A3 && props.ISO_A3 !== "-99")
+        ? props.ISO_A3
+        : (props.ADM0_A3 || "WLD");
 
-        function getCountryProfile(feature) {
-            const props = feature.properties || {};
-            const iso = (props.ISO_A3 && props.ISO_A3 !== "-99") ? props.ISO_A3 : (props.ADM0_A3 || "WLD");
-            const rawName = props.NAME || props.ADMIN || "Unknown";
-            const continent = props.CONTINENT || "World";
+    const rawName = props.NAME || props.ADMIN || "Unknown";
+    const continent = props.CONTINENT || "World";
 
-            if (customEcoDB[iso]) {
-                return { iso, ...customEcoDB[iso] };
-            }
-
-            // Ishonchli manba bilan tasdiqlanmagan davlatlar uchun raqam to‘qilmaydi.
-            const noData = {
-                uz: ["Bu davlat bo‘yicha tekshirilgan ekologik ko‘rsatkichlar hozircha mavjud emas."],
-                en: ["Verified environmental indicators are not currently available for this country."],
-                ru: ["Проверенные экологические показатели для этой страны пока недоступны."]
-            };
-
-            return {
-                iso,
-                names: { uz: rawName, en: rawName, ru: rawName },
-                region: { uz: continent, en: continent, ru: continent },
-                risk: "unknown",
-                aqi: null,
-                co2: null,
-                forest: null,
-                water: null,
-                problems: noData
-            };
+    const base = customEcoDB[iso] || {
+        names: { uz: rawName, en: rawName, ru: rawName },
+        region: { uz: continent, en: continent, ru: continent },
+        risk: "unknown",
+        aqi: null,
+        water: null,
+        problems: {
+            uz: ["Bu davlat bo‘yicha tekshirilgan ekologik ko‘rsatkichlar hozircha mavjud emas."],
+            en: ["Verified environmental indicators are not currently available for this country."],
+            ru: ["Проверенные экологические показатели для этой страны пока недоступны."]
         }
+    };
+
+    const wb = worldBankData[iso] || {};
+
+    return {
+        iso,
+        ...base,
+
+        population: wb["SP.POP.TOTL"]?.value ?? null,
+        populationYear: wb["SP.POP.TOTL"]?.year ?? null,
+
+        co2: wb["EN.GHG.CO2.PC.CE.AR5"]?.value ?? null,
+        co2Year: wb["EN.GHG.CO2.PC.CE.AR5"]?.year ?? null,
+
+        forest: wb["AG.LND.FRST.ZS"]?.value ?? null,
+        forestYear: wb["AG.LND.FRST.ZS"]?.year ?? null
+    };
+}
+
 
         function setLanguage(lang) {
             currentLang = lang;
@@ -698,6 +747,7 @@
         });
 
         setLanguage('uz');
+        loadWorldBankData();
     </script>
 </body>
 </html>
