@@ -1,11 +1,12 @@
-export default async (req) => {
-  try {
-    const indicators = [
-      "SP.POP.TOTL",
-      "EN.ATM.CO2E.PC",
-      "AG.LND.FRST.ZS"
-    ];
 
+const indicators = [
+  "SP.POP.TOTL",
+  "EN.GHG.CO2.PC.CE.AR5",
+  "AG.LND.FRST.ZS"
+];
+
+export default async () => {
+  try {
     const results = await Promise.all(
       indicators.map(async (indicator) => {
         const url =
@@ -31,17 +32,30 @@ export default async (req) => {
     for (const result of results) {
       for (const record of result.records) {
         const code = record.countryiso3code;
+        const year = Number(record.date);
 
-        if (!code || !record.value) continue;
+        if (
+          !code ||
+          record.value === null ||
+          record.value === undefined ||
+          !Number.isFinite(year) ||
+          record.country?.region?.value === "Aggregates"
+        ) {
+          continue;
+        }
 
         if (!countries[code]) {
           countries[code] = {};
         }
 
-        countries[code][result.indicator] = {
-          value: record.value,
-          year: record.date
-        };
+        const previous = countries[code][result.indicator];
+
+        if (!previous || year > Number(previous.year)) {
+          countries[code][result.indicator] = {
+            value: record.value,
+            year: record.date
+          };
+        }
       }
     }
 
