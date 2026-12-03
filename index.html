@@ -208,7 +208,45 @@
         padding: 70px 16px 24px;
     }
 }
+/* ===== Yangi sahifalar dizayni ===== */
 
+#eco-pages {
+    position: relative;
+    z-index: 10;
+    margin-left: 260px;
+    min-height: 100vh;
+    padding: 32px;
+    pointer-events: none;
+}
+
+.eco-page {
+    display: none;
+    min-height: 100vh;
+    color: white;
+}
+
+.eco-page.active {
+    display: block;
+}
+
+.eco-page h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.eco-page p {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    #eco-pages {
+        margin-left: 0;
+        padding: 80px 16px 24px;
+    }
+}
+    
 </style>
 
 </head>
