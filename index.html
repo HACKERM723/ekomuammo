@@ -1,1402 +1,743 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="google-site-verification" content="rvsbQGcccgQ-LHyNWUMOKoUuWqwKbLlHNUV6Z-koECM" />
-    <title>EkoMuammo 3D — Dunyo va O‘zbekiston ekologik muammolari xaritasi</title>
-    <meta name="description" content="EkoMuammo — dunyo davlatlari va O‘zbekiston hududidagi ekologik muammolar, havo sifati (AQI), suv tanqisligi va ularning yechimlari haqida 3D interaktiv xarita va AI maslahatchi.">
-    <meta name="keywords" content="ekologik muammolar, EkoMuammo, havo sifati, Orol dengizi, 3D ekologik xarita, O'zbekiston ekologiyasi, Anvarjonov Mirzohid">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/globe.gl"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-<style>
-
-    
-/* =========================================
-   EKOMUAMMO — ASOSIY DIZAYN
-========================================= */
-
-:root {
-    --eco-green: #10b981;
-    --eco-dark: #030712;
-    --eco-panel: rgba(10, 15, 30, 0.88);
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-html, body {
-    font-family: 'Inter', sans-serif;
-    background-color: var(--eco-dark);
-    color: #f8fafc;
-    width: 100%;
-    height: 100%;
-    min-height: 100%;
-    overflow: hidden;
-}
-
-#globeViz {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-}
-
-/* Umumiy shaffof panellar */
-
-.glass-panel {
-    background: rgba(10, 15, 30, 0.82);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255,255,255,.1);
-    max-width: 100%;
-    min-width: 0;
-}
-
-::-webkit-scrollbar {
-    width: 5px;
-}
-
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #334155;
-    border-radius: 3px;
-}
-
-.lang-btn.active {
-    background-color: #10b981;
-    color: #020617;
-    font-weight: 700;
-}
-
-#stat-aqi,
-#stat-co2,
-#stat-forest,
-#stat-water {
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-}
-
-/* =========================================
-   CHAP TOMON MENYU
-========================================= */
-
-#eco-sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 76px;
-    z-index: 30;
-
-    padding: 24px 10px;
-
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-
-    overflow: hidden;
-
-    background: rgba(5, 10, 25, 0.86);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-
-    border-right: 1px solid rgba(255,255,255,.09);
-
-    transition: width .28s ease, padding .28s ease;
-}
-
-/* Menyu kengayishi */
-
-#eco-sidebar:hover {
-    width: 260px;
-    padding: 24px 16px;
-}
-
-/* Logotip */
-
-.eco-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: 40px;
-    min-height: 40px;
-    white-space: nowrap;
-}
-
-.eco-brand-icon {
-    width: 44px;
-    min-width: 44px;
-    text-align: center;
-    font-size: 24px;
-    display: block;
-}
-
-.eco-brand-name {
-    font-size: 20px;
-    font-weight: 700;
-    opacity: 0;
-    transition: opacity .2s ease;
-}
-
-#eco-sidebar:hover .eco-brand-name {
-    opacity: 1;
-}
-
-/* Menyu tugmalari uchun ranglar */
-
-#eco-sidebar nav {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-#eco-sidebar .eco-nav-button:nth-child(1) {
-    --menu-color: #f5a623;
-}
-
-#eco-sidebar .eco-nav-button:nth-child(2) {
-    --menu-color: #10d9a0;
-}
-
-#eco-sidebar .eco-nav-button:nth-child(3) {
-    --menu-color: #38bdf8;
-}
-
-#eco-sidebar .eco-nav-button:nth-child(4) {
-    --menu-color: #ff914d;
-}
-
-#eco-sidebar .eco-nav-button:nth-child(5) {
-    --menu-color: #a78bfa;
-}
-
-#eco-sidebar .eco-nav-button:nth-child(6) {
-    --menu-color: #f472b6;
-}
-
-#eco-sidebar .eco-nav-button:nth-child(7) {
-    --menu-color: #60a5fa;
-}
-
-/* Har bir menyuning ramkasi */
-
-#eco-sidebar .eco-nav-button {
-    width: 100%;
-    height: 50px;
-    min-height: 50px;
-    min-width: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 12px;
-
-    padding: 8px 12px;
-
-    border: 1px solid color-mix(
-        in srgb,
-        var(--menu-color) 65%,
-        transparent
-    );
-
-    border-radius: 14px;
-
-    background: transparent !important;
-    color: #cbd5e1;
-
-    text-align: left;
-    font-size: 13px;
-    white-space: nowrap;
-    cursor: pointer;
-
-    box-shadow: 0 0 8px color-mix(
-        in srgb,
-        var(--menu-color) 15%,
-        transparent
-    );
-
-    transition: background .25s ease, box-shadow .25s ease;
-}
-
-/* Belgilar — doim ko'rinadi */
-
-#eco-sidebar .eco-nav-icon {
-    width: 28px;
-    min-width: 28px;
-    height: 30px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    visibility: visible;
-    opacity: 1;
-
-    font-size: 20px;
-    line-height: 1;
-
-    filter: drop-shadow(0 0 5px var(--menu-color));
-
-    transition: transform .25s ease;
-}
-
-/* Yig'ilgan menyu */
-
-#eco-sidebar:not(:hover) .eco-nav-button {
-    width: 56px;
-    height: 50px;
-    padding: 8px 0;
-    margin: 0 auto;
-    justify-content: center;
-}
-
-/* Menyu nomlari */
-
-#eco-sidebar .eco-nav-label {
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity .2s ease;
-}
-
-#eco-sidebar:hover .eco-nav-label {
-    opacity: 1;
-    visibility: visible;
-}
-
-/* Kursor olib borilganda */
-
-#eco-sidebar .eco-nav-button:hover {
-    background: color-mix(
-        in srgb,
-        var(--menu-color) 10%,
-        transparent
-    ) !important;
-
-    color: white;
-    border-color: var(--menu-color);
-}
-
-#eco-sidebar .eco-nav-button:hover .eco-nav-icon {
-    transform: scale(1.13);
-}
-
-/* Tanlangan menyu */
-
-#eco-sidebar .eco-nav-button.active {
-    background: color-mix(
-        in srgb,
-        var(--menu-color) 10%,
-        transparent
-    ) !important;
-
-    color: white;
-
-    animation: ecoAccentPulse 1.8s ease-in-out infinite;
-}
-
-/* Rang almashishi — tanlangan menyuning o'z rangida */
-
-@keyframes ecoAccentPulse {
-    0%, 100% {
-        border-color: color-mix(
-            in srgb,
-            var(--menu-color) 50%,
-            white
-        );
-
-        box-shadow: 0 0 7px color-mix(
-            in srgb,
-            var(--menu-color) 25%,
-            transparent
-        );
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="rvsbQGcccgQ-LHyNWUMOKoUuWqwKbLlHNUV6Z-koECM">
+  <title>EkoMuammo — Global ekologik ma’lumotlar platformasi</title>
+  <meta name="description" content="EkoMuammo — dunyo mamlakatlari ekologik ko‘rsatkichlarini rasmiy manbalardan ko‘rsatadigan interaktiv platforma.">
+  <meta name="keywords" content="EkoMuammo, ekologiya, ekologik xarita, World Bank, PM2.5, CO2, o‘rmonlar, suv stressi">
+  <meta name="theme-color" content="#07111f">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/globe.gl"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#10b981;--bg:#07111f;--panel:rgba(12,22,39,.92);--muted:#94a3b8}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Inter,sans-serif;background:var(--bg);color:#f8fafc}
+    body{overflow-x:hidden}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    a{color:#6ee7b7}
+    .glass{background:var(--panel);backdrop-filter:blur(16px);border:1px solid rgba(148,163,184,.18);border-radius:18px}
+    #eco-sidebar{position:fixed;z-index:50;inset:0 auto 0 0;width:76px;padding:22px 10px;background:rgba(4,10,22,.96);border-right:1px solid #243247;display:flex;flex-direction:column;gap:22px;overflow:hidden;transition:width .28s ease}
+    #eco-sidebar:hover{width:260px;padding:22px 16px}
+    .brand{height:42px;min-height:42px;display:flex;align-items:center;gap:12px;white-space:nowrap}
+    .brand-icon{width:44px;min-width:44px;text-align:center;font-size:25px}
+    .brand-name{font-size:20px;font-weight:800;opacity:0;transition:opacity .2s}
+    #eco-sidebar:hover .brand-name{opacity:1}
+    .nav{display:flex;flex-direction:column;gap:10px}
+    .nav-btn{height:50px;min-height:50px;width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:13px;background:transparent;color:#cbd5e1;text-align:left;white-space:nowrap;box-shadow:0 0 9px color-mix(in srgb,var(--accent) 12%,transparent)}
+    .nav-btn:nth-child(1){--accent:#f5a623}.nav-btn:nth-child(2){--accent:#10d9a0}.nav-btn:nth-child(3){--accent:#38bdf8}.nav-btn:nth-child(4){--accent:#ff914d}.nav-btn:nth-child(5){--accent:#a78bfa}.nav-btn:nth-child(6){--accent:#f472b6}.nav-btn:nth-child(7){--accent:#60a5fa}
+    .nav-icon{width:28px;min-width:28px;text-align:center;font-size:20px}
+    .nav-label{opacity:0;visibility:hidden;transition:opacity .2s}
+    #eco-sidebar:hover .nav-label{opacity:1;visibility:visible}
+    #eco-sidebar:not(:hover) .nav-btn{width:56px;margin:auto;padding:8px 0;justify-content:center;position:relative}
+    #eco-sidebar:not(:hover) .nav-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+    .nav-btn:hover,.nav-btn.active{background:color-mix(in srgb,var(--accent) 12%,transparent);color:white;border-color:var(--accent)}
+    .nav-btn.active{box-shadow:0 0 12px color-mix(in srgb,var(--accent) 32%,transparent)}
+    .side-footer{margin-top:auto;white-space:nowrap;color:#64748b;font-size:11px;opacity:0}
+    #eco-sidebar:hover .side-footer{opacity:1}
+    #mobile-menu{display:none;position:fixed;z-index:70;top:12px;left:12px;padding:10px 13px;border:1px solid #334155;border-radius:10px;background:#0f172a;color:white}
+    #app{margin-left:76px;min-height:100vh}
+    .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 24px;background:rgba(7,17,31,.92);backdrop-filter:blur(15px);border-bottom:1px solid #1e293b}
+    .top-title{font-weight:800;font-size:18px}.top-title span{color:#34d399}
+    .lang-switch{display:flex;gap:5px;padding:4px;background:#0f1b2d;border:1px solid #26364c;border-radius:10px}
+    .lang-btn{padding:6px 10px;border-radius:7px;color:#cbd5e1;font-size:12px}
+    .lang-btn.active{background:#10b981;color:#052e25;font-weight:700}
+    .page{display:none;padding:28px;max-width:1500px;margin:auto}
+    .page.active{display:block}
+    .page h1{font-size:clamp(25px,3vw,36px);font-weight:800;letter-spacing:-.04em;margin:0 0 8px}
+    .lead{color:#a7b5c8;line-height:1.65;margin:0 0 24px;max-width:900px}
+    .section-title{font-size:19px;font-weight:700;margin:26px 0 13px}
+    .grid{display:grid;gap:14px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .card{padding:18px;min-width:0}
+    .card h3{font-size:15px;font-weight:700;margin:0 0 8px}
+    .muted{color:var(--muted)}
+    .metric{font-size:27px;font-weight:800;letter-spacing:-.04em;margin:5px 0}
+    .small{font-size:12px;color:#94a3b8;line-height:1.55}
+    .pill{display:inline-flex;padding:4px 8px;border-radius:999px;background:#12352f;color:#6ee7b7;font-size:11px}
+    .btn{border:1px solid #36516a;background:#10243a;color:#e2e8f0;border-radius:10px;padding:9px 13px;font-size:13px}
+    .btn.primary{background:#10b981;color:#042f2e;border-color:#10b981;font-weight:700}
+    .btn:hover{filter:brightness(1.12)}
+    .field{width:100%;padding:10px 12px;background:#091729;border:1px solid #334155;border-radius:10px;color:white;outline:none}
+    .field:focus{border-color:#10b981}
+    .map-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;min-height:calc(100vh - 145px)}
+    .map-stage{position:relative;min-height:620px;overflow:hidden}
+    #globeViz{position:absolute;inset:0}
+    .map-tools{position:absolute;z-index:5;top:14px;left:14px;width:min(320px,calc(100% - 28px))}
+    .map-legend{position:absolute;z-index:5;bottom:14px;left:14px;padding:12px 14px;font-size:11px}
+    .legend-row{display:flex;align-items:center;gap:8px;margin-top:7px}
+    .swatch{width:11px;height:11px;border-radius:3px}
+    .country-panel{padding:18px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 145px);overflow:auto}
+    .stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .stat-box{padding:12px;background:#101f32;border:1px solid #26364b;border-radius:12px;min-width:0}
+    .stat-value{font-size:19px;font-weight:800;overflow-wrap:anywhere}
+    .stat-year{font-size:10px;color:#94a3b8;margin-top:4px}
+    .data-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #233247;font-size:13px}
+    .data-row:last-child{border-bottom:0}
+    .data-row strong{text-align:right}
+    .chart-list{display:flex;flex-direction:column;gap:12px}
+    .bar-item{display:grid;grid-template-columns:minmax(100px,170px) 1fr 75px;gap:10px;align-items:center;font-size:12px}
+    .bar-track{height:10px;border-radius:99px;background:#1e293b;overflow:hidden}
+    .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#0d9488,#34d399)}
+    .topic-card{padding:18px}
+    .topic-card .topic-icon{font-size:25px;margin-bottom:10px}
+    .topic-card p{font-size:13px;color:#a7b5c8;line-height:1.65}
+    .topic-card ul{padding-left:18px;color:#cbd5e1;font-size:12px;line-height:1.8}
+    .source-link{display:inline-block;margin-top:8px;font-size:12px}
+    .news-card{padding:18px}
+    .news-card .source-tag{font-size:10px;color:#6ee7b7;text-transform:uppercase;letter-spacing:.08em}
+    .news-card h3{margin:8px 0;font-size:16px}
+    .news-card p{font-size:13px;line-height:1.6;color:#a7b5c8}
+    .chat-area{height:420px;overflow:auto;padding:14px;background:#071426;border:1px solid #26364b;border-radius:13px;display:flex;flex-direction:column;gap:10px}
+    .chat-msg{max-width:90%;padding:11px 13px;border-radius:12px;font-size:13px;line-height:1.6;white-space:pre-wrap}
+    .chat-msg.user{align-self:flex-end;background:#12483d;color:#d1fae5}
+    .chat-msg.bot{align-self:flex-start;background:#17263a;color:#e2e8f0}
+    .notice{padding:12px 14px;border:1px solid #66522c;background:#2b2415;color:#fcd34d;border-radius:12px;font-size:12px;line-height:1.6}
+    .success-note{padding:12px 14px;border:1px solid #1d5a48;background:#0d2924;color:#a7f3d0;border-radius:12px;font-size:12px;line-height:1.6}
+    .footer{padding:24px 28px;border-top:1px solid #1e293b;color:#64748b;font-size:11px}
+    .hidden{display:none!important}
+    @media(max-width:1100px){.map-layout{grid-template-columns:1fr}.country-panel{max-height:none}.map-stage{min-height:560px}.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:768px){
+      #eco-sidebar{width:260px;padding:22px 16px;transform:translateX(-100%);transition:transform .25s}
+      #eco-sidebar.open{transform:translateX(0)}
+      #eco-sidebar:hover{width:260px}
+      #eco-sidebar .brand-name,#eco-sidebar .nav-label,#eco-sidebar .side-footer{opacity:1;visibility:visible}
+      #eco-sidebar .nav-btn{width:100%;justify-content:flex-start;padding:8px 12px}
+      #eco-sidebar .nav-icon{position:static;transform:none}
+      #mobile-menu{display:block}
+      #app{margin-left:0}
+      .topbar{padding:14px 14px 14px 100px}
+      .page{padding:20px 14px}
+      .grid-3,.grid-2{grid-template-columns:1fr}
+      .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .map-stage{min-height:500px}
+      .map-tools{top:10px;left:10px}
+      .map-legend{left:10px;bottom:10px}
+      .footer{padding:20px 14px}
     }
-
-    50% {
-        border-color: var(--menu-color);
-
-        box-shadow:
-            0 0 8px var(--menu-color),
-            0 0 20px color-mix(
-                in srgb,
-                var(--menu-color) 55%,
-                transparent
-            );
-    }
-}
-
-/* Pastki yozuv */
-
-.eco-footer {
-    margin-top: auto;
-    white-space: nowrap;
-    opacity: 0;
-    font-size: 12px;
-    color: #64748b;
-}
-
-#eco-sidebar:hover .eco-footer {
-    opacity: 1;
-}
-
-/* =========================================
-   XARITA PANELLARINING JOYLASHUVI
-========================================= */
-
-.fixed.top-4.left-4,
-.fixed.bottom-4.left-4 {
-    left: 92px;
-    transition: left .28s ease;
-}
-
-body:has(#eco-sidebar:hover) .fixed.top-4.left-4,
-body:has(#eco-sidebar:hover) .fixed.bottom-4.left-4 {
-    left: 276px;
-}
-
-/* =========================================
-   MOBIL MENYU
-========================================= */
-
-#eco-menu-toggle {
-    display: none;
-    position: fixed;
-    top: 14px;
-    left: 14px;
-    z-index: 40;
-    padding: 10px 13px;
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 10px;
-    background: #0f172a;
-    color: white;
-    cursor: pointer;
-}
-
-/* =========================================
-   YANGI SAHIFALAR
-========================================= */
-
-#eco-main-content {
-    margin-left: 260px;
-    min-height: 100vh;
-    position: relative;
-    z-index: 5;
-}
-
-.eco-section {
-    display: none;
-    min-height: 100vh;
-    padding: 32px;
-    color: white;
-}
-
-.eco-section.active {
-    display: block;
-}
-
-#eco-pages {
-    position: relative;
-    z-index: 10;
-    margin-left: 260px;
-    min-height: 100vh;
-    padding: 32px;
-    pointer-events: none;
-}
-
-.eco-page {
-    display: none;
-    min-height: 100vh;
-    color: white;
-}
-
-.eco-page.active {
-    display: block;
-}
-
-.eco-page h1 {
-    font-size: 28px;
-    font-weight: 700;
-    margin-bottom: 12px;
-}
-
-.eco-page p {
-    color: #94a3b8;
-    font-size: 14px;
-}
-
-/* =========================================
-   TELEFON VA PLANSHET
-========================================= */
-
-@media (max-width: 768px) {
-    html, body {
-        overflow-x: hidden;
-        overflow-y: auto;
-        min-height: 100%;
-    }
-
-    #globeViz {
-        height: 100%;
-    }
-
-    .glass-panel {
-        max-width: calc(100vw - 20px);
-    }
-
-    #eco-sidebar {
-        width: 260px;
-        padding: 24px 16px;
-        transform: translateX(-100%);
-        transition: transform .28s ease;
-    }
-
-    #eco-sidebar:hover {
-        width: 260px;
-        padding: 24px 16px;
-    }
-
-    #eco-sidebar.open {
-        transform: translateX(0);
-    }
-
-    #eco-menu-toggle {
-        display: block;
-    }
-
-    #eco-sidebar .eco-brand-name,
-    #eco-sidebar .eco-nav-label,
-    #eco-sidebar .eco-footer {
-        opacity: 1;
-        visibility: visible;
-    }
-
-    #eco-sidebar .eco-nav-button {
-        width: 100%;
-        justify-content: flex-start;
-        padding: 8px 12px;
-    }
-
-    #eco-sidebar .eco-nav-icon {
-        min-width: 28px;
-    }
-
-    .fixed.top-4.left-4,
-    .fixed.bottom-4.left-4 {
-        left: 16px;
-    }
-
-    #eco-main-content,
-    #eco-pages {
-        margin-left: 0;
-    }
-
-    .eco-section {
-        padding: 70px 16px 24px;
-    }
-
-    #eco-pages {
-        padding: 80px 16px 24px;
-    }
-}
-
-@media (max-width: 480px) {
-    body {
-        font-size: 14px;
-    }
-
-    .glass-panel {
-        border-radius: 12px;
-    }
-}
-    
-
-/* Yig'ilgan menyuda emblemani ramka markaziga joylash */
-#eco-sidebar:not(:hover) .eco-nav-button {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-#eco-sidebar:not(:hover) .eco-nav-button .eco-nav-icon {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 28px;
-    min-width: 28px;
-    margin: 0;
-    transform: translate(-50%, -50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 1;
-    visibility: visible;
-}
-
-#eco-sidebar:not(:hover) .eco-nav-button:hover .eco-nav-icon {
-    transform: translate(-50%, -50%) scale(1.13);
-}
-
-    
-</style>
-
+    @media(max-width:440px){.grid-4{grid-template-columns:1fr 1fr}.metric{font-size:22px}.bar-item{grid-template-columns:90px 1fr 55px}.lang-btn{padding:6px 7px}.top-title{font-size:15px}}
+  </style>
 </head>
 <body>
+  <button id="mobile-menu" type="button" aria-label="Open menu">☰ Menu</button>
 
-    <!-- EkoMuammo yangi yon menyusi -->
-<button id="eco-menu-toggle" onclick="document.getElementById('eco-sidebar').classList.toggle('open')">
-    ☰ Menyu
-</button>
-
-
-<aside id="eco-sidebar">
-    <div class="eco-brand">
-        <span class="eco-brand-icon">🌍</span>
-        <span class="eco-brand-name">EkoMuammo</span>
-    </div>
-
-    <nav class="flex flex-col gap-2">
-        <button class="eco-nav-button active" data-section="home">
-            <span class="eco-nav-icon">🏠</span>
-            <span class="eco-nav-label">Bosh sahifa</span>
-        </button>
-
-        <button class="eco-nav-button" data-section="map">
-            <span class="eco-nav-icon">🌍</span>
-            <span class="eco-nav-label">Ekologik xarita</span>
-        </button>
-
-        <button class="eco-nav-button" data-section="statistics">
-            <span class="eco-nav-icon">📊</span>
-            <span class="eco-nav-label">Ekologik statistika</span>
-        </button>
-
-        <button class="eco-nav-button" data-section="problems">
-            <span class="eco-nav-icon">⚠️</span>
-            <span class="eco-nav-label">Ekologik muammolar</span>
-        </button>
-
-        <button class="eco-nav-button" data-section="news">
-            <span class="eco-nav-icon">📰</span>
-            <span class="eco-nav-label">Ekologik yangiliklar</span>
-        </button>
-
-        <button class="eco-nav-button" data-section="ai">
-            <span class="eco-nav-icon">🤖</span>
-            <span class="eco-nav-label">AI maslahatchi</span>
-        </button>
-
-        <button class="eco-nav-button" data-section="about">
-            <span class="eco-nav-icon">ℹ️</span>
-            <span class="eco-nav-label">Sayt haqida</span>
-        </button>
+  <aside id="eco-sidebar">
+    <div class="brand"><span class="brand-icon">🌍</span><span class="brand-name">EkoMuammo</span></div>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-page="home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="navHome">Bosh sahifa</span></button>
+      <button class="nav-btn" data-page="map"><span class="nav-icon">🌍</span><span class="nav-label" data-i18n="navMap">Ekologik xarita</span></button>
+      <button class="nav-btn" data-page="statistics"><span class="nav-icon">📊</span><span class="nav-label" data-i18n="navStats">Ekologik statistika</span></button>
+      <button class="nav-btn" data-page="problems"><span class="nav-icon">⚠️</span><span class="nav-label" data-i18n="navProblems">Ekologik muammolar</span></button>
+      <button class="nav-btn" data-page="news"><span class="nav-icon">📰</span><span class="nav-label" data-i18n="navNews">Ekologik yangiliklar</span></button>
+      <button class="nav-btn" data-page="ai"><span class="nav-icon">🤖</span><span class="nav-label" data-i18n="navAI">AI maslahatchi</span></button>
+      <button class="nav-btn" data-page="about"><span class="nav-icon">ℹ️</span><span class="nav-label" data-i18n="navAbout">Sayt haqida</span></button>
     </nav>
+    <div class="side-footer">EkoMuammo © 2026</div>
+  </aside>
 
-    <div class="eco-footer">EkoMuammo © 2026</div>
-</aside>
+  <div id="app">
+    <header class="topbar">
+      <div class="top-title">Eko<span>Muammo</span></div>
+      <div class="lang-switch" aria-label="Language">
+        <button class="lang-btn active" data-lang="uz">O‘zbek</button>
+        <button class="lang-btn" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="ru">Русский</button>
+      </div>
+    </header>
 
-
-<!-- Yangi sahifalar -->
-<main id="eco-pages">
-
-    <section id="page-home" class="eco-page">
-        <h1>Bosh sahifa</h1>
-        <p>EkoMuammo ekologik platformasiga xush kelibsiz.</p>
-    </section>
-
-    <section id="page-statistics" class="eco-page">
-        <h1>Ekologik statistika</h1>
-        <p>Dunyo ekologik ko‘rsatkichlari va statistikasi.</p>
-    </section>
-
-    <section id="page-problems" class="eco-page">
-        <h1>Ekologik muammolar</h1>
-        <p>Global ekologik muammolar va ularning tahlili.</p>
-    </section>
-
-    <section id="page-news" class="eco-page">
-        <h1>Ekologik yangiliklar</h1>
-        <p>Dunyo ekologiyasiga oid yangiliklar.</p>
-    </section>
-
-    <section id="page-ai" class="eco-page">
-        <h1>AI ekologik maslahatchi</h1>
-        <p>Sun’iy intellekt yordamida ekologik maslahatlar.</p>
-    </section>
-
-    <section id="page-about" class="eco-page">
-        <h1>Sayt haqida</h1>
-        <p>EkoMuammo loyihasi, maqsadi va ma’lumot manbalari.</p>
-    </section>
-
-</main>
-    
-    <div id="globeViz"></div>
-
-    <!-- Yuqori Chap Panel: Brend, Til va Qidiruv -->
-    <div class="fixed top-4 left-4 z-20 flex flex-col gap-3 w-80 pointer-events-auto">
-        <div class="glass-panel px-5 py-3.5 rounded-2xl shadow-2xl">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
-                    <h1 class="text-lg font-bold tracking-wide text-white">Eko<span class="text-emerald-400">Muammo</span> <span class="text-xs font-normal text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded">3D</span></h1>
-                </div>
-                <button id="about-btn" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700 transition">
-                    ℹ️ <span data-i18n="aboutBtn">Sayt haqida</span>
-                </button>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-1" data-i18n="subtitle">3D Yer sharidan davlatni tanlang va ekologik tahlilni ko‘ring</p>
-
-            <!-- 3 ta til tugmalari -->
-            <div class="flex gap-1.5 mt-3 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-                <button onclick="setLanguage('uz')" id="btn-uz" class="lang-btn active flex-1 text-xs py-1.5 rounded-lg transition">O‘zbek</button>
-                <button onclick="setLanguage('en')" id="btn-en" class="lang-btn flex-1 text-xs py-1.5 rounded-lg text-slate-300 hover:text-white transition">English</button>
-                <button onclick="setLanguage('ru')" id="btn-ru" class="lang-btn flex-1 text-xs py-1.5 rounded-lg text-slate-300 hover:text-white transition">Русский</button>
-            </div>
+    <main>
+      <!-- HOME -->
+      <section id="page-home" class="page active">
+        <h1 data-i18n="homeTitle">Sayyoramiz ekologik holati</h1>
+        <p class="lead" data-i18n="homeLead">Rasmiy xalqaro ma’lumotlar asosida dunyo ekologik ko‘rsatkichlarini kuzating, taqqoslang va tushuning.</p>
+        <div class="grid grid-4">
+          <article class="glass card"><div class="small" data-i18n="homeCountries">Ma’lumot kelgan davlatlar</div><div class="metric" id="home-country-count">—</div><div class="small" data-i18n="homeCountriesHint">World Bank API javobidagi mamlakatlar</div></article>
+          <article class="glass card"><div class="small" data-i18n="homeIndicators">Ko‘rsatkichlar</div><div class="metric" id="home-indicator-count">6</div><div class="small" data-i18n="homeIndicatorsHint">Har birining yili alohida ko‘rsatiladi</div></article>
+          <article class="glass card"><div class="small" data-i18n="homeSource">Asosiy ma’lumot manbasi</div><div class="metric" style="font-size:22px">World Bank</div><div class="small" data-i18n="homeSourceHint">Ochiq xalqaro ma’lumotlar API</div></article>
+          <article class="glass card"><div class="small" data-i18n="homeUpdated">Oxirgi yuklanish</div><div class="metric" id="home-updated" style="font-size:17px">—</div><div class="small" data-i18n="homeUpdatedHint">Sayt ma’lumotni so‘ragan vaqt</div></article>
         </div>
-
-        <!-- Davlat Qidirish -->
-        <div class="glass-panel p-3 rounded-2xl shadow-xl relative">
-            <input type="text" id="country-search" placeholder="Davlat nomini qidiring..." 
-                class="w-full bg-slate-900/90 text-white text-xs rounded-xl px-3.5 py-2.5 border border-slate-700 focus:outline-none focus:border-emerald-500">
-            <div id="search-results" class="hidden mt-1.5 max-h-48 overflow-y-auto bg-slate-900 border border-slate-700 rounded-xl divide-y divide-slate-800 text-xs"></div>
+        <h2 class="section-title" data-i18n="homeExplore">Platforma bo‘limlari</h2>
+        <div class="grid grid-3">
+          <article class="glass topic-card"><div class="topic-icon">🌍</div><h3 data-i18n="homeMapTitle">Ekologik xarita</h3><p data-i18n="homeMapText">Davlatni globusdan tanlang va mavjud ko‘rsatkichlarni ularning yili bilan ko‘ring.</p><button class="btn" data-go="map" data-i18n="openSection">Bo‘limni ochish</button></article>
+          <article class="glass topic-card"><div class="topic-icon">📊</div><h3 data-i18n="homeStatsTitle">Ekologik statistika</h3><p data-i18n="homeStatsText">Ko‘rsatkichni tanlab, mamlakatlar orasida mavjud qiymatlarni taqqoslang.</p><button class="btn" data-go="statistics" data-i18n="openSection">Bo‘limni ochish</button></article>
+          <article class="glass topic-card"><div class="topic-icon">🌱</div><h3 data-i18n="homeProblemsTitle">Ekologik muammolar</h3><p data-i18n="homeProblemsText">Iqlim, havo, suv, o‘rmon va biologik xilma-xillik mavzularini o‘rganing.</p><button class="btn" data-go="problems" data-i18n="openSection">Bo‘limni ochish</button></article>
         </div>
-    </div>
+        <h2 class="section-title" data-i18n="homePrinciples">Ma’lumotlardan foydalanish qoidalari</h2>
+        <div class="grid grid-3">
+          <article class="glass card"><h3 data-i18n="principleSource">Manbani ko‘rsatish</h3><p class="small" data-i18n="principleSourceText">Har bir ko‘rsatkich yonida uning manbasi va kuzatuv yili beriladi.</p></article>
+          <article class="glass card"><h3 data-i18n="principleMissing">Yetishmayotgan qiymat</h3><p class="small" data-i18n="principleMissingText">Rasmiy manbada qiymat bo‘lmasa, u taxmin bilan to‘ldirilmaydi.</p></article>
+          <article class="glass card"><h3 data-i18n="principleDelay">Yangilanish vaqti</h3><p class="small" data-i18n="principleDelayText">API muntazam tekshiriladi, ammo yangi statistik yil e’lon qilinishi kechikishi mumkin.</p></article>
+        </div>
+        <div id="global-data-status" class="success-note" style="margin-top:18px">Ma’lumotlar yuklanmoqda…</div>
+      </section>
 
-    <!-- Pastki Chap: Legenda -->
-    <div class="fixed bottom-4 left-4 z-20 glass-panel p-4 rounded-2xl shadow-xl text-xs space-y-2 pointer-events-auto">
-        <p class="font-semibold text-slate-300 mb-1" data-i18n="legendTitle">Ekologik Xavf Darajasi:</p>
-        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> <span data-i18n="riskLow">Yaxshi (Barqaror)</span></div>
-        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> <span data-i18n="riskMed">O‘rtacha xavf</span></div>
-        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> <span data-i18n="riskHigh">Yuqori xavf (Kritik)</span></div>
-    </div>
-
-    <!-- O'ng Tomon: Tanlangan Davlat Ma'lumotlari va Kuchaytirilgan AI -->
-    <aside id="info-panel" class="fixed top-4 right-4 bottom-4 w-96 z-20 glass-panel rounded-3xl shadow-2xl flex flex-col justify-between p-5 pointer-events-auto">
-        
-        <div class="overflow-y-auto pr-1 space-y-4">
-            <div class="border-b border-slate-700/60 pb-3">
-                <div class="flex items-center justify-between">
-                    <span id="country-status-badge" class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-400" data-i18n="notSelected">Tanlanmagan</span>
-                    <span id="country-iso" class="text-[11px] font-mono text-slate-500">EARTH</span>
-                </div>
-                <h2 id="country-name" class="text-2xl font-bold mt-1.5 text-white" data-i18n="worldTitle">Dunyo Xaritasi</h2>
-                <p id="country-region" class="text-xs text-slate-400" data-i18n="clickPrompt">Yer sharidan istalgan davlatni bosing</p>
+      <!-- MAP -->
+      <section id="page-map" class="page">
+        <h1 data-i18n="mapTitle">Dunyo ekologik xaritasi</h1>
+        <p class="lead" data-i18n="mapLead">Globusdan davlatni tanlang. Faqat manbada mavjud qiymatlar ko‘rsatiladi; rang PM2.5 yillik o‘rtacha ko‘rsatkichiga asoslangan.</p>
+        <div class="map-layout">
+          <div class="glass map-stage">
+            <div id="globeViz"></div>
+            <div class="map-tools glass" style="padding:12px">
+              <input id="country-search" class="field" type="search" placeholder="Davlat nomini qidiring…" autocomplete="off">
+              <div id="search-results" class="hidden" style="margin-top:6px;max-height:190px;overflow:auto;background:#0b1728;border:1px solid #334155;border-radius:10px"></div>
             </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-                <div class="bg-slate-800/60 p-3 rounded-2xl border border-slate-700/50">
-                    <p class="text-[11px] text-slate-400" data-i18n="lblAqi">Havo sifati (AQI)</p>
-                    <p id="stat-aqi" class="text-base font-bold text-white mt-0.5">—</p>
-                </div>
-                <div class="bg-slate-800/60 p-3 rounded-2xl border border-slate-700/50">
-                    <p class="text-[11px] text-slate-400" data-i18n="lblCo2">CO₂ (tonna/kishi)</p>
-                    <p id="stat-co2" class="text-base font-bold text-white mt-0.5">—</p>
-                </div>
-                <div class="bg-slate-800/60 p-3 rounded-2xl border border-slate-700/50">
-                    <p class="text-[11px] text-slate-400" data-i18n="lblForest">O‘rmon hududi</p>
-                    <p id="stat-forest" class="text-base font-bold text-white mt-0.5">—</p>
-                </div>
-                <div class="bg-slate-800/60 p-3 rounded-2xl border border-slate-700/50">
-                    <p class="text-[11px] text-slate-400" data-i18n="lblWater">Suv tanqisligi</p>
-                    <p id="stat-water" class="text-base font-bold text-white mt-0.5">—</p>
-                </div>
+            <div class="glass map-legend">
+              <strong data-i18n="legendTitle">PM2.5 yillik o‘rtacha ta’sirlanish</strong>
+              <div class="legend-row"><span class="swatch" style="background:#10b981"></span><span>≤ 5 µg/m³</span></div>
+              <div class="legend-row"><span class="swatch" style="background:#f59e0b"></span><span>5–15 µg/m³</span></div>
+              <div class="legend-row"><span class="swatch" style="background:#f43f5e"></span><span>> 15 µg/m³</span></div>
+              <div class="legend-row"><span class="swatch" style="background:#64748b"></span><span data-i18n="noData">Ma’lumot yo‘q</span></div>
+              <div class="small" style="margin-top:7px" data-i18n="legendNote">Bu ranglar AQI yoki umumiy ekologik reyting emas.</div>
             </div>
-
+          </div>
+          <aside class="glass country-panel">
             <div>
-                <h3 class="text-xs font-semibold text-slate-300 mb-1.5" data-i18n="lblProblems">Asosiy ekologik muammolar:</h3>
-                <ul id="problems-list" class="text-xs text-slate-300 space-y-1.5 bg-slate-800/40 p-3 rounded-2xl border border-slate-700/40">
-                    <li class="text-slate-400" data-i18n="initialList">3D Yer sharidagi istalgan davlat ustiga bosing yoki chap tomondagi qidiruvdan foydalaning...</li>
-                </ul>
+              <span class="pill" id="country-code">EARTH</span>
+              <h2 id="country-name" style="font-size:24px;font-weight:800;margin:8px 0 3px" data-i18n="selectCountry">Davlatni tanlang</h2>
+              <p id="country-region" class="small" data-i18n="selectCountryHint">Globus yoki qidiruv orqali davlatni tanlang.</p>
             </div>
+            <div class="stat-grid">
+              <div class="stat-box"><div class="small" data-i18n="metricPopulation">Aholi soni</div><div class="stat-value" id="country-population">—</div><div class="stat-year" id="country-population-year">—</div></div>
+              <div class="stat-box"><div class="small" data-i18n="metricCo2">CO₂ / kishi</div><div class="stat-value" id="country-co2">—</div><div class="stat-year" id="country-co2-year">—</div></div>
+              <div class="stat-box"><div class="small" data-i18n="metricForest">O‘rmonlar</div><div class="stat-value" id="country-forest">—</div><div class="stat-year" id="country-forest-year">—</div></div>
+              <div class="stat-box"><div class="small" data-i18n="metricPm">PM2.5</div><div class="stat-value" id="country-pm">—</div><div class="stat-year" id="country-pm-year">—</div></div>
+              <div class="stat-box"><div class="small" data-i18n="metricWater">Suv stressi</div><div class="stat-value" id="country-water">—</div><div class="stat-year" id="country-water-year">—</div></div>
+              <div class="stat-box"><div class="small" data-i18n="metricRenewable">Qayta tiklanuvchi energiya</div><div class="stat-value" id="country-renewable">—</div><div class="stat-year" id="country-renewable-year">—</div></div>
+            </div>
+            <div>
+              <h3 style="font-weight:700;font-size:14px;margin-bottom:8px" data-i18n="countrySources">Ko‘rsatkichlar manbasi</h3>
+              <div id="country-source-list" class="small" data-i18n="countrySourceHint">Davlat tanlangandan keyin manba va yillar ko‘rinadi.</div>
+            </div>
+            <div class="notice" data-i18n="mapNotice">PM2.5 qiymati AQI emas. Ko‘rsatkichlar mamlakat bo‘yicha yillik o‘rtacha baholardir.</div>
+          </aside>
         </div>
+      </section>
 
-        <!-- Kuchaytirilgan Jonli AI Maslahatchi -->
-        <div class="mt-3 pt-3 border-t border-slate-700/60 flex flex-col h-64">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
-                    🤖 <span data-i18n="aiTitle">EkoMuammo AI Maslahatchi</span>
-                </span>
-                <span class="text-[10px] bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded-full">Free Live AI</span>
-            </div>
-
-            <!-- Tezkor savol tugmalari -->
-            <div class="flex gap-1.5 mb-2 overflow-x-auto pb-1">
-                <button type="button" onclick="askQuickQuestion('problems')" class="whitespace-nowrap text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700" data-i18n="q1">Asosiy muammolar?</button>
-                <button type="button" onclick="askQuickQuestion('solutions')" class="whitespace-nowrap text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700" data-i18n="q2">Qanday yechim bor?</button>
-                <button type="button" onclick="askQuickQuestion('future')" class="whitespace-nowrap text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700" data-i18n="q3">2030 prognozi?</button>
-            </div>
-
-            <div id="chat-box" class="flex-1 overflow-y-auto bg-slate-900/80 rounded-xl p-2.5 text-xs space-y-2 mb-2 border border-slate-800">
-                <div class="text-slate-300 bg-slate-800/90 p-2.5 rounded-lg" data-i18n="aiWelcome">
-                    Salom! 3D xaritadan davlatni tanlang va uning ekologik holati bo‘yicha istalgan savolingizni yozing.
-                </div>
-            </div>
-
-            <form id="chat-form" class="flex gap-2">
-                <input type="text" id="chat-input" placeholder="Tanlangan davlat haqida savol bering..." 
-                    class="flex-1 bg-slate-800 text-white text-xs rounded-xl px-3 py-2 border border-slate-700 focus:outline-none focus:border-emerald-500">
-                <button type="submit" id="send-btn" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-xl transition" data-i18n="sendBtn">
-                    Yuborish
-                </button>
-            </form>
+      <!-- STATISTICS -->
+      <section id="page-statistics" class="page">
+        <h1 data-i18n="statsTitle">Ekologik statistika</h1>
+        <p class="lead" data-i18n="statsLead">Ko‘rsatkichni tanlang. Quyidagi ro‘yxat har bir davlat uchun mavjud eng so‘nggi qiymatni ko‘rsatadi; kuzatuv yili mamlakatlar orasida farq qilishi mumkin.</p>
+        <div class="glass card">
+          <label for="indicator-select" class="small" data-i18n="chooseIndicator">Ko‘rsatkichni tanlang</label>
+          <select id="indicator-select" class="field" style="margin-top:7px;max-width:560px">
+            <option value="EN.ATM.PM25.MC.M3">PM2.5 — µg/m³</option>
+            <option value="EN.GHG.CO2.PC.CE.AR5">CO₂ / kishi — t CO₂e</option>
+            <option value="AG.LND.FRST.ZS">O‘rmonlar — %</option>
+            <option value="ER.H2O.FWST.ZS">Suv stressi — %</option>
+            <option value="EG.FEC.RNEW.ZS">Qayta tiklanuvchi energiya — %</option>
+            <option value="SP.POP.TOTL">Aholi soni — kishi</option>
+          </select>
+          <div id="stats-indicator-description" class="small" style="margin-top:9px">PM2.5: yillik o‘rtacha ta’sirlanish.</div>
         </div>
-
-    </aside>
-
-    <!-- Sayt haqida Modal Oyna (Disclaimer va Muallif bilan) -->
-    <div id="about-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-panel max-w-lg w-full rounded-3xl p-6 shadow-2xl border border-slate-700 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
-                <h2 class="text-xl font-bold text-white">Eko<span class="text-emerald-400">Muammo</span> 3D</h2>
-                <button id="close-modal" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
-            </div>
-            <div id="about-content" class="text-xs text-slate-300 space-y-3 leading-relaxed">
-                <!-- Tilga qarab to'ldiriladi -->
-            </div>
-            <div class="pt-3 border-t border-slate-700/70 flex items-center justify-between text-xs">
-                <span class="text-slate-400" data-i18n="authorLabel">Sayt muallifi:</span>
-                <span class="font-bold text-emerald-400 text-sm">Anvarjonov Mirzohid</span>
-            </div>
+        <h2 class="section-title" data-i18n="statsTop">Eng yuqori qiymatlar (mavjud ma’lumotlar ichida)</h2>
+        <div class="glass card"><div id="stats-chart" class="chart-list"><p class="small">Ma’lumotlar yuklanmoqda…</p></div></div>
+        <h2 class="section-title" data-i18n="statsTable">Davlatlar bo‘yicha qiymatlar</h2>
+        <div class="glass card" style="overflow:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:12px">
+            <thead><tr style="color:#94a3b8;text-align:left"><th style="padding:10px" data-i18n="tableCountry">Davlat</th><th style="padding:10px" data-i18n="tableValue">Qiymat</th><th style="padding:10px" data-i18n="tableYear">Yil</th><th style="padding:10px" data-i18n="tableSource">Manba</th></tr></thead>
+            <tbody id="stats-table-body"><tr><td colspan="4" class="small" style="padding:10px">—</td></tr></tbody>
+          </table>
         </div>
-    </div>
+      </section>
 
-    <script>
-        let currentLang = 'uz';
-        let selectedCountry = null;
-        let allCountriesList = [];
-let worldBankData = {};
+      <!-- PROBLEMS -->
+      <section id="page-problems" class="page">
+        <h1 data-i18n="problemsTitle">Global ekologik muammolar</h1>
+        <p class="lead" data-i18n="problemsLead">Asosiy ekologik bosimlar, ularning sabablari va kamaytirish yo‘llari haqida ma’lumot.</p>
+        <div class="grid grid-2">
+          <article class="glass topic-card"><div class="topic-icon">🌡️</div><h3 data-i18n="climateTitle">Iqlim o‘zgarishi</h3><p data-i18n="climateText">Issiqxona gazlari atmosferada issiqlikni ushlab qoladi. Energetika, transport, sanoat va yer foydalanishidagi o‘zgarishlar emissiyalarga ta’sir qiladi.</p><ul><li data-i18n="climateCause">Sabab: qazilma yoqilg‘ilar va yer qoplamining o‘zgarishi.</li><li data-i18n="climateEffect">Oqibat: issiq to‘lqinlari, yog‘in rejimining o‘zgarishi va dengiz sathining ko‘tarilishi.</li><li data-i18n="climateSolution">Yechim: energiya samaradorligi, toza energiya va moslashuv rejalari.</li></ul><a class="source-link" href="https://www.ipcc.ch/" target="_blank" rel="noopener">IPCC — ilmiy baholashlar ↗</a></article>
+          <article class="glass topic-card"><div class="topic-icon">🌫️</div><h3 data-i18n="airTitle">Havo ifloslanishi</h3><p data-i18n="airText">PM2.5 kabi mayda zarrachalar havoda uzoq turishi va nafas orqali organizmga kirishi mumkin.</p><ul><li data-i18n="airCause">Sabab: transport, elektr ishlab chiqarish, sanoat va yoqilg‘i yoqish.</li><li data-i18n="airEffect">Oqibat: aholi salomatligi va ekotizimlarga salbiy ta’sir.</li><li data-i18n="airSolution">Yechim: emissiyalarni kamaytirish, jamoat transporti va toza isitish.</li></ul><a class="source-link" href="https://www.who.int/health-topics/air-pollution" target="_blank" rel="noopener">WHO — havo ifloslanishi ↗</a></article>
+          <article class="glass topic-card"><div class="topic-icon">💧</div><h3 data-i18n="waterTitle">Suv tanqisligi va stressi</h3><p data-i18n="waterText">Suv stressi chuchuk suv olish hajmining mavjud qayta tiklanuvchi resurslarga nisbatini ifodalaydi va ekologik oqim ehtiyojlarini hisobga oladi.</p><ul><li data-i18n="waterCause">Sabab: samarasiz sug‘orish, talabning ortishi va qurg‘oqchilik.</li><li data-i18n="waterEffect">Oqibat: suv ta’minoti, qishloq xo‘jaligi va tabiatga bosim.</li><li data-i18n="waterSolution">Yechim: suvni tejash, yo‘qotishlarni kamaytirish va havza boshqaruvi.</li></ul><a class="source-link" href="https://www.fao.org/sustainable-development-goals-data-portal/data/indicators/642-water-stress/" target="_blank" rel="noopener">FAO — SDG 6.4.2 ↗</a></article>
+          <article class="glass topic-card"><div class="topic-icon">🌳</div><h3 data-i18n="forestTitle">O‘rmonlarning qisqarishi</h3><p data-i18n="forestText">O‘rmonlar uglerod aylanishi, tuproq, suv rejimi va biologik xilma-xillik uchun muhim.</p><ul><li data-i18n="forestCause">Sabab: yer ochish, noqonuniy kesish, yong‘inlar va infratuzilma bosimi.</li><li data-i18n="forestEffect">Oqibat: yashash joylarining yo‘qolishi va uglerod zaxirasining kamayishi.</li><li data-i18n="forestSolution">Yechim: barqaror o‘rmon xo‘jaligi, tiklash va yong‘inlarning oldini olish.</li></ul><a class="source-link" href="https://www.fao.org/forest-resources-assessment/" target="_blank" rel="noopener">FAO — Global Forest Resources Assessment ↗</a></article>
+          <article class="glass topic-card"><div class="topic-icon">🦋</div><h3 data-i18n="bioTitle">Biologik xilma-xillik</h3><p data-i18n="bioText">Turlar, genetik xilma-xillik va ekotizimlarning kamayishi tabiatning barqarorligiga ta’sir qiladi.</p><ul><li data-i18n="bioCause">Sabab: yashash joylari o‘zgarishi, ifloslanish, invaziv turlar va ortiqcha foydalanish.</li><li data-i18n="bioEffect">Oqibat: ekotizim xizmatlari va oziq-ovqat tizimlariga bosim.</li><li data-i18n="bioSolution">Yechim: muhofaza hududlari va tabiatni tiklash.</li></ul><a class="source-link" href="https://www.ipbes.net/" target="_blank" rel="noopener">IPBES — global baholashlar ↗</a></article>
+          <article class="glass topic-card"><div class="topic-icon">♻️</div><h3 data-i18n="wasteTitle">Chiqindilar va plastik</h3><p data-i18n="wasteText">Chiqindilarni noto‘g‘ri boshqarish tuproq, suv va dengiz muhitiga zarar yetkazishi mumkin.</p><ul><li data-i18n="wasteCause">Sabab: ortiqcha iste’mol, bir martalik mahsulotlar va saralash tizimining sustligi.</li><li data-i18n="wasteEffect">Oqibat: ifloslanish, resurs yo‘qotilishi va tabiatga zarar.</li><li data-i18n="wasteSolution">Yechim: kamaytirish, qayta foydalanish, saralash va xavfsiz qayta ishlash.</li></ul><a class="source-link" href="https://www.unep.org/plastic-pollution" target="_blank" rel="noopener">UNEP — plastik ifloslanishi ↗</a></article>
+        </div>
+      </section>
 
-async function loadWorldBankData() {
-    try {
-        const response = await fetch(
-            "https://ekoproblem.netlify.app/.netlify/functions/eco-data"
-        );
+      <!-- NEWS -->
+      <section id="page-news" class="page">
+        <h1 data-i18n="newsTitle">Ekologik yangiliklar va hisobotlar</h1>
+        <p class="lead" data-i18n="newsLead">Quyida xalqaro tashkilotlarning rasmiy yangiliklar va hisobot sahifalari jamlangan. Havolalarni ochib, eng so‘nggi e’lonlarni bevosita manbadan o‘qing.</p>
+        <div class="notice" data-i18n="newsNotice">Bu sahifada tasdiqlanmagan yoki uydirma sarlavhalar ko‘rsatilmaydi. Tashkilotlarning rasmiy sahifalari orqali yangiliklar yangilanib boradi.</div>
+        <div class="grid grid-3" style="margin-top:15px">
+          <article class="glass news-card"><div class="source-tag">UNEP</div><h3 data-i18n="newsUnepTitle">BMT Atrof-muhit dasturi</h3><p data-i18n="newsUnepText">Global ekologik siyosat, ifloslanish, tabiat va iqlim bo‘yicha rasmiy yangiliklar hamda hisobotlar.</p><a class="source-link" href="https://www.unep.org/news-and-stories" target="_blank" rel="noopener" data-i18n="visitSource">Rasmiy sahifani ochish ↗</a></article>
+          <article class="glass news-card"><div class="source-tag">WMO</div><h3 data-i18n="newsWmoTitle">Jahon meteorologiya tashkiloti</h3><p data-i18n="newsWmoText">Iqlim holati, ob-havo xavflari va global kuzatuvlar bo‘yicha xabarlar.</p><a class="source-link" href="https://wmo.int/news" target="_blank" rel="noopener" data-i18n="visitSource">Rasmiy sahifani ochish ↗</a></article>
+          <article class="glass news-card"><div class="source-tag">WHO</div><h3 data-i18n="newsWhoTitle">Jahon sog‘liqni saqlash tashkiloti</h3><p data-i18n="newsWhoText">Havo ifloslanishi, iqlim va inson salomatligi bilan bog‘liq e’lonlar.</p><a class="source-link" href="https://www.who.int/news" target="_blank" rel="noopener" data-i18n="visitSource">Rasmiy sahifani ochish ↗</a></article>
+          <article class="glass news-card"><div class="source-tag">FAO</div><h3 data-i18n="newsFaoTitle">Oziq-ovqat va qishloq xo‘jaligi tashkiloti</h3><p data-i18n="newsFaoText">Suv, yer, o‘rmonlar va qishloq xo‘jaligi resurslari bo‘yicha yangiliklar.</p><a class="source-link" href="https://www.fao.org/newsroom/" target="_blank" rel="noopener" data-i18n="visitSource">Rasmiy sahifani ochish ↗</a></article>
+          <article class="glass news-card"><div class="source-tag">World Bank</div><h3 data-i18n="newsWbTitle">World Bank — Environment</h3><p data-i18n="newsWbText">Ekologik rivojlanish, iqlim moliyasi va mamlakatlar kesimidagi tahlillar.</p><a class="source-link" href="https://www.worldbank.org/en/topic/environment" target="_blank" rel="noopener" data-i18n="visitSource">Rasmiy sahifani ochish ↗</a></article>
+          <article class="glass news-card"><div class="source-tag">IPCC</div><h3 data-i18n="newsIpccTitle">Iqlim o‘zgarishi bo‘yicha hukumatlararo panel</h3><p data-i18n="newsIpccText">Iqlim fani va xavflari bo‘yicha ilmiy baholashlar va maxsus hisobotlar.</p><a class="source-link" href="https://www.ipcc.ch/reports/" target="_blank" rel="noopener" data-i18n="visitSource">Rasmiy sahifani ochish ↗</a></article>
+        </div>
+      </section>
 
-        if (!response.ok) {
-            throw new Error("World Bank API ishlamadi");
-        }
+      <!-- AI -->
+      <section id="page-ai" class="page">
+        <h1 data-i18n="aiTitle">AI ekologik maslahatchi</h1>
+        <p class="lead" data-i18n="aiLead">Ekologiya, iqlim, suv, havo va barqaror yechimlar haqida savol bering. AI javoblarini rasmiy manbalar bilan tekshiring.</p>
+        <div class="grid grid-2">
+          <div class="glass card">
+            <label class="small" for="ai-country" data-i18n="aiCountryLabel">Tahlil uchun davlat (ixtiyoriy)</label>
+            <select id="ai-country" class="field" style="margin-top:7px"><option value="">—</option></select>
+            <p class="small" style="margin-top:10px" data-i18n="aiCountryHint">Davlat tanlansa, mavjud ma’lumotlar savol kontekstiga qo‘shiladi.</p>
+            <div class="notice" style="margin-top:15px" data-i18n="aiPrivacy">Savolingiz uchinchi tomon AI xizmatiga yuboriladi. Maxfiy yoki shaxsiy ma’lumot kiritmang. AI javobi rasmiy statistika o‘rnini bosmaydi.</div>
+          </div>
+          <div class="glass card">
+            <h3 style="font-weight:700;margin-bottom:8px" data-i18n="aiIdeas">Savol namunalari</h3>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn ai-prompt" data-prompt="PM2.5 nima va uni qanday kamaytirish mumkin?">PM2.5 nima?</button>
+              <button class="btn ai-prompt" data-prompt="Suv stressi qanday hisoblanadi?">Suv stressi</button>
+              <button class="btn ai-prompt" data-prompt="Shaharlarda issiqlik oroli ta’sirini kamaytirish yo‘llari qanday?">Issiqlik oroli</button>
+            </div>
+          </div>
+        </div>
+        <div class="glass card" style="margin-top:15px">
+          <div id="ai-chat" class="chat-area" aria-live="polite">
+            <div class="chat-msg bot" data-i18n="aiWelcome">Salom! Ekologiyaga oid savolingizni yozing.</div>
+          </div>
+          <form id="ai-form" style="display:flex;gap:9px;margin-top:12px">
+            <input id="ai-input" class="field" type="text" maxlength="1200" required placeholder="Savolingizni yozing…">
+            <button class="btn primary" type="submit" data-i18n="send">Yuborish</button>
+          </form>
+          <p id="ai-status" class="small" style="margin-top:8px"></p>
+        </div>
+      </section>
 
-        const data = await response.json();
+      <!-- ABOUT -->
+      <section id="page-about" class="page">
+        <h1 data-i18n="aboutTitle">EkoMuammo haqida</h1>
+        <p class="lead" data-i18n="aboutLead">EkoMuammo — ochiq xalqaro ekologik ma’lumotlarni tushunarli va taqqoslanadigan ko‘rinishda taqdim etishga qaratilgan ma’rifiy platforma.</p>
+        <div class="grid grid-2">
+          <article class="glass card"><h3 data-i18n="aboutMission">Loyiha maqsadi</h3><p class="small" data-i18n="aboutMissionText">Dunyo mamlakatlari ekologik ko‘rsatkichlarini bir joyda ko‘rsatish, ma’lumot manbasini yashirmaslik va ekologik savodxonlikni oshirish.</p></article>
+          <article class="glass card"><h3 data-i18n="aboutMethod">Ma’lumotlar metodologiyasi</h3><p class="small" data-i18n="aboutMethodText">Har bir indikator bo‘yicha mamlakat uchun manbada mavjud eng so‘nggi qiymat olinadi. Yillar farq qilishi mumkin; bo‘sh qiymatlar hisoblab chiqarilmaydi.</p></article>
+        </div>
+        <h2 class="section-title" data-i18n="aboutSources">Ma’lumot manbalari</h2>
+        <div class="glass card">
+          <div class="data-row"><span>World Bank Indicators API</span><strong><a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/889392" target="_blank" rel="noopener">API hujjatlari ↗</a></strong></div>
+          <div class="data-row"><span>FAO SDG 6.4.2 — Water stress</span><strong><a href="https://www.fao.org/sustainable-development-goals-data-portal/data/indicators/642-water-stress/" target="_blank" rel="noopener">Metodologiya ↗</a></strong></div>
+          <div class="data-row"><span>WHO — Air pollution</span><strong><a href="https://www.who.int/health-topics/air-pollution" target="_blank" rel="noopener">Ma’lumot ↗</a></strong></div>
+          <div class="data-row"><span>Natural Earth — mamlakat chegaralari</span><strong><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Dataset ↗</a></strong></div>
+          <div class="data-row"><span>UNEP — Environment</span><strong><a href="https://www.unep.org/" target="_blank" rel="noopener">Rasmiy sayt ↗</a></strong></div>
+        </div>
+        <h2 class="section-title" data-i18n="aboutLimits">Cheklovlar va aniqlik</h2>
+        <div class="glass card">
+          <ul style="padding-left:20px;color:#cbd5e1;font-size:13px;line-height:1.9">
+            <li data-i18n="limit1">“Eng so‘nggi qiymat” degani bugungi yil degani emas. Xalqaro statistika kechikib e’lon qilinishi mumkin.</li>
+            <li data-i18n="limit2">Turli indikatorlar turli metodologiya, davr va qamrovga ega.</li>
+            <li data-i18n="limit3">PM2.5 ko‘rsatkichi AQI emas va alohida monitoring stansiyasining real vaqt o‘lchovi hisoblanmaydi.</li>
+            <li data-i18n="limit4">Globusdagi rang faqat PM2.5 bo‘yicha vizual yo‘riqnoma, barcha ekologik muammolarni birlashtirgan reyting emas.</li>
+            <li data-i18n="limit5">AI javoblari avtomatik hosil qilinadi; muhim xulosalarni rasmiy manbalardan tekshirish kerak.</li>
+          </ul>
+        </div>
+        <div class="glass card" style="margin-top:15px">
+          <div class="small" data-i18n="author">Loyiha muallifi</div>
+          <div style="font-size:18px;font-weight:800;margin-top:5px">Anvarjonov Mirzohid</div>
+          <p class="small" style="margin-top:8px">EkoMuammo © 2026</p>
+        </div>
+      </section>
+    </main>
 
-        if (!data.success || !data.countries) {
-            throw new Error("Ma'lumot formati noto‘g‘ri");
-        }
+    <footer class="footer">EkoMuammo · <span data-i18n="footerText">Ochiq ma’lumotlar asosidagi ma’rifiy loyiha.</span></footer>
+  </div>
 
-        worldBankData = data.countries;
+  <script>
+    "use strict";
 
-        allCountriesList.forEach(feature => {
-            feature.__profile = getCountryProfile(feature);
-        });
+    const DATA_URL = "/.netlify/functions/eco-data";
+    const GEOJSON_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson";
+    const INDICATOR_CODES = {
+      population: "SP.POP.TOTL",
+      co2: "EN.GHG.CO2.PC.CE.AR5",
+      forest: "AG.LND.FRST.ZS",
+      pm25: "EN.ATM.PM25.MC.M3",
+      water: "ER.H2O.FWST.ZS",
+      renewable: "EG.FEC.RNEW.ZS"
+    };
 
-        if (selectedCountry) {
-            const updatedFeature = allCountriesList.find(
-                feature => feature.__profile.iso === selectedCountry.iso
-            );
+    const translations = {
+      uz: {
+        navHome:"Bosh sahifa",navMap:"Ekologik xarita",navStats:"Ekologik statistika",navProblems:"Ekologik muammolar",navNews:"Ekologik yangiliklar",navAI:"AI maslahatchi",navAbout:"Sayt haqida",
+        homeTitle:"Sayyoramiz ekologik holati",homeLead:"Rasmiy xalqaro ma’lumotlar asosida dunyo ekologik ko‘rsatkichlarini kuzating, taqqoslang va tushuning.",homeCountries:"Ma’lumot kelgan davlatlar",homeCountriesHint:"World Bank API javobidagi mamlakatlar",homeIndicators:"Ko‘rsatkichlar",homeIndicatorsHint:"Har birining yili alohida ko‘rsatiladi",homeSource:"Asosiy ma’lumot manbasi",homeSourceHint:"Ochiq xalqaro ma’lumotlar API",homeUpdated:"Oxirgi yuklanish",homeUpdatedHint:"Sayt ma’lumotni so‘ragan vaqt",homeExplore:"Platforma bo‘limlari",homeMapTitle:"Ekologik xarita",homeMapText:"Davlatni globusdan tanlang va mavjud ko‘rsatkichlarni ularning yili bilan ko‘ring.",homeStatsTitle:"Ekologik statistika",homeStatsText:"Ko‘rsatkichni tanlab, mamlakatlar orasida mavjud qiymatlarni taqqoslang.",homeProblemsTitle:"Ekologik muammolar",homeProblemsText:"Iqlim, havo, suv, o‘rmon va biologik xilma-xillik mavzularini o‘rganing.",openSection:"Bo‘limni ochish",homePrinciples:"Ma’lumotlardan foydalanish qoidalari",principleSource:"Manbani ko‘rsatish",principleSourceText:"Har bir ko‘rsatkich yonida uning manbasi va kuzatuv yili beriladi.",principleMissing:"Yetishmayotgan qiymat",principleMissingText:"Rasmiy manbada qiymat bo‘lmasa, u taxmin bilan to‘ldirilmaydi.",principleDelay:"Yangilanish vaqti",principleDelayText:"API muntazam tekshiriladi, ammo yangi statistik yil e’lon qilinishi kechikishi mumkin.",
+        mapTitle:"Dunyo ekologik xaritasi",mapLead:"Globusdan davlatni tanlang. Faqat manbada mavjud qiymatlar ko‘rsatiladi; rang PM2.5 yillik o‘rtacha ko‘rsatkichiga asoslangan.",legendTitle:"PM2.5 yillik o‘rtacha ta’sirlanish",noData:"Ma’lumot yo‘q",legendNote:"Bu ranglar AQI yoki umumiy ekologik reyting emas.",selectCountry:"Davlatni tanlang",selectCountryHint:"Globus yoki qidiruv orqali davlatni tanlang.",metricPopulation:"Aholi soni",metricCo2:"CO₂ / kishi",metricForest:"O‘rmonlar",metricPm:"PM2.5",metricWater:"Suv stressi",metricRenewable:"Qayta tiklanuvchi energiya",countrySources:"Ko‘rsatkichlar manbasi",countrySourceHint:"Davlat tanlangandan keyin manba va yillar ko‘rinadi.",mapNotice:"PM2.5 qiymati AQI emas. Ko‘rsatkichlar mamlakat bo‘yicha yillik o‘rtacha baholardir.",
+        statsTitle:"Ekologik statistika",statsLead:"Ko‘rsatkichni tanlang. Quyidagi ro‘yxat har bir davlat uchun mavjud eng so‘nggi qiymatni ko‘rsatadi; kuzatuv yili mamlakatlar orasida farq qilishi mumkin.",chooseIndicator:"Ko‘rsatkichni tanlang",statsTop:"Eng yuqori qiymatlar (mavjud ma’lumotlar ichida)",statsTable:"Davlatlar bo‘yicha qiymatlar",tableCountry:"Davlat",tableValue:"Qiymat",tableYear:"Yil",tableSource:"Manba",
+        problemsTitle:"Global ekologik muammolar",problemsLead:"Asosiy ekologik bosimlar, ularning sabablari va kamaytirish yo‘llari haqida ma’lumot.",climateTitle:"Iqlim o‘zgarishi",climateText:"Issiqxona gazlari atmosferada issiqlikni ushlab qoladi. Energetika, transport, sanoat va yer foydalanishidagi o‘zgarishlar emissiyalarga ta’sir qiladi.",climateCause:"Sabab: qazilma yoqilg‘ilar va yer qoplamining o‘zgarishi.",climateEffect:"Oqibat: issiq to‘lqinlari, yog‘in rejimining o‘zgarishi va dengiz sathining ko‘tarilishi.",climateSolution:"Yechim: energiya samaradorligi, toza energiya va moslashuv rejalari.",airTitle:"Havo ifloslanishi",airText:"PM2.5 kabi mayda zarrachalar havoda uzoq turishi va nafas orqali organizmga kirishi mumkin.",airCause:"Sabab: transport, elektr ishlab chiqarish, sanoat va yoqilg‘i yoqish.",airEffect:"Oqibat: aholi salomatligi va ekotizimlarga salbiy ta’sir.",airSolution:"Yechim: emissiyalarni kamaytirish, jamoat transporti va toza isitish.",waterTitle:"Suv tanqisligi va stressi",waterText:"Suv stressi chuchuk suv olish hajmining mavjud qayta tiklanuvchi resurslarga nisbatini ifodalaydi va ekologik oqim ehtiyojlarini hisobga oladi.",waterCause:"Sabab: samarasiz sug‘orish, talabning ortishi va qurg‘oqchilik.",waterEffect:"Oqibat: suv ta’minoti, qishloq xo‘jaligi va tabiatga bosim.",waterSolution:"Yechim: suvni tejash, yo‘qotishlarni kamaytirish va havza boshqaruvi.",forestTitle:"O‘rmonlarning qisqarishi",forestText:"O‘rmonlar uglerod aylanishi, tuproq, suv rejimi va biologik xilma-xillik uchun muhim.",forestCause:"Sabab: yer ochish, noqonuniy kesish, yong‘inlar va infratuzilma bosimi.",forestEffect:"Oqibat: yashash joylarining yo‘qolishi va uglerod zaxirasining kamayishi.",forestSolution:"Yechim: barqaror o‘rmon xo‘jaligi, tiklash va yong‘inlarning oldini olish.",bioTitle:"Biologik xilma-xillik",bioText:"Turlar, genetik xilma-xillik va ekotizimlarning kamayishi tabiatning barqarorligiga ta’sir qiladi.",bioCause:"Sabab: yashash joylari o‘zgarishi, ifloslanish, invaziv turlar va ortiqcha foydalanish.",bioEffect:"Oqibat: ekotizim xizmatlari va oziq-ovqat tizimlariga bosim.",bioSolution:"Yechim: muhofaza hududlari va tabiatni tiklash.",wasteTitle:"Chiqindilar va plastik",wasteText:"Chiqindilarni noto‘g‘ri boshqarish tuproq, suv va dengiz muhitiga zarar yetkazishi mumkin.",wasteCause:"Sabab: ortiqcha iste’mol, bir martalik mahsulotlar va saralash tizimining sustligi.",wasteEffect:"Oqibat: ifloslanish, resurs yo‘qotilishi va tabiatga zarar.",wasteSolution:"Yechim: kamaytirish, qayta foydalanish, saralash va xavfsiz qayta ishlash.",
+        newsTitle:"Ekologik yangiliklar va hisobotlar",newsLead:"Quyida xalqaro tashkilotlarning rasmiy yangiliklar va hisobot sahifalari jamlangan. Havolalarni ochib, eng so‘nggi e’lonlarni bevosita manbadan o‘qing.",newsNotice:"Bu sahifada tasdiqlanmagan yoki uydirma sarlavhalar ko‘rsatilmaydi. Tashkilotlarning rasmiy sahifalari orqali yangiliklar yangilanib boradi.",newsUnepTitle:"BMT Atrof-muhit dasturi",newsUnepText:"Global ekologik siyosat, ifloslanish, tabiat va iqlim bo‘yicha rasmiy yangiliklar hamda hisobotlar.",newsWmoTitle:"Jahon meteorologiya tashkiloti",newsWmoText:"Iqlim holati, ob-havo xavflari va global kuzatuvlar bo‘yicha xabarlar.",newsWhoTitle:"Jahon sog‘liqni saqlash tashkiloti",newsWhoText:"Havo ifloslanishi, iqlim va inson salomatligi bilan bog‘liq e’lonlar.",newsFaoTitle:"Oziq-ovqat va qishloq xo‘jaligi tashkiloti",newsFaoText:"Suv, yer, o‘rmonlar va qishloq xo‘jaligi resurslari bo‘yicha yangiliklar.",newsWbTitle:"World Bank — Environment",newsWbText:"Ekologik rivojlanish, iqlim moliyasi va mamlakatlar kesimidagi tahlillar.",newsIpccTitle:"Iqlim o‘zgarishi bo‘yicha hukumatlararo panel",newsIpccText:"Iqlim fani va xavflari bo‘yicha ilmiy baholashlar va maxsus hisobotlar.",visitSource:"Rasmiy sahifani ochish ↗",
+        aiTitle:"AI ekologik maslahatchi",aiLead:"Ekologiya, iqlim, suv, havo va barqaror yechimlar haqida savol bering. AI javoblarini rasmiy manbalar bilan tekshiring.",aiCountryLabel:"Tahlil uchun davlat (ixtiyoriy)",aiCountryHint:"Davlat tanlansa, mavjud ma’lumotlar savol kontekstiga qo‘shiladi.",aiPrivacy:"Savolingiz uchinchi tomon AI xizmatiga yuboriladi. Maxfiy yoki shaxsiy ma’lumot kiritmang. AI javobi rasmiy statistika o‘rnini bosmaydi.",aiIdeas:"Savol namunalari",aiWelcome:"Salom! Ekologiyaga oid savolingizni yozing.",send:"Yuborish",
+        aboutTitle:"EkoMuammo haqida",aboutLead:"EkoMuammo — ochiq xalqaro ekologik ma’lumotlarni tushunarli va taqqoslanadigan ko‘rinishda taqdim etishga qaratilgan ma’rifiy platforma.",aboutMission:"Loyiha maqsadi",aboutMissionText:"Dunyo mamlakatlari ekologik ko‘rsatkichlarini bir joyda ko‘rsatish, ma’lumot manbasini yashirmaslik va ekologik savodxonlikni oshirish.",aboutMethod:"Ma’lumotlar metodologiyasi",aboutMethodText:"Har bir indikator bo‘yicha mamlakat uchun manbada mavjud eng so‘nggi qiymat olinadi. Yillar farq qilishi mumkin; bo‘sh qiymatlar hisoblab chiqarilmaydi.",aboutSources:"Ma’lumot manbalari",aboutLimits:"Cheklovlar va aniqlik",limit1:"“Eng so‘nggi qiymat” degani bugungi yil degani emas. Xalqaro statistika kechikib e’lon qilinishi mumkin.",limit2:"Turli indikatorlar turli metodologiya, davr va qamrovga ega.",limit3:"PM2.5 ko‘rsatkichi AQI emas va alohida monitoring stansiyasining real vaqt o‘lchovi hisoblanmaydi.",limit4:"Globusdagi rang faqat PM2.5 bo‘yicha vizual yo‘riqnoma, barcha ekologik muammolarni birlashtirgan reyting emas.",limit5:"AI javoblari avtomatik hosil qilinadi; muhim xulosalarni rasmiy manbalardan tekshirish kerak.",author:"Loyiha muallifi",footerText:"Ochiq ma’lumotlar asosidagi ma’rifiy loyiha.",
+        loading:"Ma’lumotlar yuklanmoqda…",loaded:"World Bank ma’lumotlari yuklandi.",loadError:"Ma’lumotlarni yuklab bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.",missing:"Ma’lumot mavjud emas",searchPlaceholder:"Davlat nomini qidiring…",noMatches:"Mos davlat topilmadi.",year:"Yil",source:"Manba",notSelected:"Tanlanmagan",aiThinking:"AI javob tayyorlamoqda…",aiError:"AI xizmatiga ulanish imkoni bo‘lmadi. Keyinroq qayta urinib ko‘ring.",aiDisclaimer:"AI javobi rasmiy ma’lumot emas; tekshirib foydalaning.",noDataRows:"Bu ko‘rsatkich bo‘yicha hozircha qiymat topilmadi."
+      },
+      en: {
+        navHome:"Home",navMap:"Eco map",navStats:"Statistics",navProblems:"Environmental issues",navNews:"Environmental news",navAI:"AI advisor",navAbout:"About",
+        homeTitle:"Our planet’s environmental status",homeLead:"Explore and compare global environmental indicators using official international datasets.",homeCountries:"Countries with data",homeCountriesHint:"Countries returned by the World Bank API",homeIndicators:"Indicators",homeIndicatorsHint:"Observation year is shown for each value",homeSource:"Main data source",homeSourceHint:"Open international data API",homeUpdated:"Last data request",homeUpdatedHint:"Time this site requested the data",homeExplore:"Explore the platform",homeMapTitle:"Environmental map",homeMapText:"Select a country on the globe and view available indicators with their observation years.",homeStatsTitle:"Environmental statistics",homeStatsText:"Choose an indicator and compare available country values.",homeProblemsTitle:"Environmental issues",homeProblemsText:"Learn about climate, air, water, forests and biodiversity.",openSection:"Open section",homePrinciples:"Data principles",principleSource:"Show the source",principleSourceText:"Each indicator includes its source and observation year.",principleMissing:"Missing values",principleMissingText:"Values are never guessed when the official source has no observation.",principleDelay:"Publication delays",principleDelayText:"The API is checked regularly, but publication of a new statistical year may be delayed.",
+        mapTitle:"Global environmental map",mapLead:"Select a country on the globe. Only available source values are shown; map colors represent annual mean PM2.5 exposure.",legendTitle:"Annual mean PM2.5 exposure",noData:"No data",legendNote:"These colors are not AQI or an overall environmental ranking.",selectCountry:"Select a country",selectCountryHint:"Choose a country on the globe or use search.",metricPopulation:"Population",metricCo2:"CO₂ / capita",metricForest:"Forest area",metricPm:"PM2.5",metricWater:"Water stress",metricRenewable:"Renewable energy",countrySources:"Indicator sources",countrySourceHint:"Sources and years appear after selecting a country.",mapNotice:"PM2.5 is not AQI. Values are country-level annual estimates.",
+        statsTitle:"Environmental statistics",statsLead:"Choose an indicator. The list shows the latest available value for each country; observation years can differ.",chooseIndicator:"Choose an indicator",statsTop:"Highest values (among available observations)",statsTable:"Values by country",tableCountry:"Country",tableValue:"Value",tableYear:"Year",tableSource:"Source",
+        problemsTitle:"Global environmental issues",problemsLead:"Learn about major environmental pressures, their causes and ways to reduce them.",climateTitle:"Climate change",climateText:"Greenhouse gases trap heat in the atmosphere. Energy, transport, industry and land-use changes affect emissions.",climateCause:"Cause: fossil fuels and land-cover change.",climateEffect:"Impact: heatwaves, changing precipitation patterns and sea-level rise.",climateSolution:"Response: energy efficiency, clean energy and adaptation planning.",airTitle:"Air pollution",airText:"Fine particles such as PM2.5 can remain airborne and enter the body through breathing.",airCause:"Cause: transport, power generation, industry and fuel combustion.",airEffect:"Impact: harm to human health and ecosystems.",airSolution:"Response: reduce emissions, improve public transport and use cleaner heating.",waterTitle:"Water scarcity and stress",waterText:"Water stress measures freshwater withdrawals as a share of available renewable freshwater resources, accounting for environmental flow requirements.",waterCause:"Cause: inefficient irrigation, growing demand and drought.",waterEffect:"Impact: pressure on water supply, agriculture and nature.",waterSolution:"Response: conserve water, reduce losses and improve basin management.",forestTitle:"Forest loss",forestText:"Forests are important for the carbon cycle, soil, water systems and biodiversity.",forestCause:"Cause: land conversion, illegal logging, fires and infrastructure pressure.",forestEffect:"Impact: habitat loss and reduced carbon stocks.",forestSolution:"Response: sustainable forest management, restoration and fire prevention.",bioTitle:"Biodiversity",bioText:"Declines in species, genetic diversity and ecosystems affect nature’s resilience.",bioCause:"Cause: habitat change, pollution, invasive species and overexploitation.",bioEffect:"Impact: pressure on ecosystem services and food systems.",bioSolution:"Response: protected areas and nature restoration.",wasteTitle:"Waste and plastics",wasteText:"Poor waste management can damage soil, water and marine environments.",wasteCause:"Cause: overconsumption, single-use products and weak sorting systems.",wasteEffect:"Impact: pollution, resource loss and harm to nature.",wasteSolution:"Response: reduce, reuse, sort and recycle safely.",
+        newsTitle:"Environmental news and reports",newsLead:"This page collects official news and report pages from international organizations. Open the links to read the latest updates directly from their sources.",newsNotice:"Unverified or invented headlines are not displayed. Updates are available on the organizations’ official pages.",newsUnepTitle:"UN Environment Programme",newsUnepText:"Official updates and reports on global environmental policy, pollution, nature and climate.",newsWmoTitle:"World Meteorological Organization",newsWmoText:"Updates on climate conditions, weather risks and global monitoring.",newsWhoTitle:"World Health Organization",newsWhoText:"Updates related to air pollution, climate and human health.",newsFaoTitle:"Food and Agriculture Organization",newsFaoText:"News on water, land, forests and agricultural resources.",newsWbTitle:"World Bank — Environment",newsWbText:"Analysis on environmental development, climate finance and countries.",newsIpccTitle:"Intergovernmental Panel on Climate Change",newsIpccText:"Scientific assessments and special reports on climate science and risks.",visitSource:"Visit official page ↗",
+        aiTitle:"AI environmental advisor",aiLead:"Ask about ecology, climate, water, air and sustainable solutions. Verify AI answers against official sources.",aiCountryLabel:"Country for context (optional)",aiCountryHint:"If selected, available country data is added to the question context.",aiPrivacy:"Your question is sent to a third-party AI service. Do not enter private or sensitive information. AI output is not official statistics.",aiIdeas:"Example questions",aiWelcome:"Hello! Ask an environmental question.",send:"Send",
+        aboutTitle:"About EkoMuammo",aboutLead:"EkoMuammo is an educational platform designed to present open international environmental data in an understandable and comparable format.",aboutMission:"Project mission",aboutMissionText:"Bring environmental indicators for countries together, show data sources transparently and improve environmental literacy.",aboutMethod:"Data methodology",aboutMethodText:"For each indicator, the latest available observation is selected for each country. Years may differ; missing values are not estimated.",aboutSources:"Data sources",aboutLimits:"Limitations and accuracy",limit1:"“Latest value” does not necessarily mean the current year. International statistics may be published with a delay.",limit2:"Indicators have different methodologies, periods and coverage.",limit3:"PM2.5 is not AQI and is not a real-time measurement from an individual monitoring station.",limit4:"Globe colors are a visual guide to PM2.5 only, not a combined ranking of all environmental issues.",limit5:"AI answers are generated automatically; verify important conclusions using official sources.",author:"Project author",footerText:"An educational project based on open data.",
+        loading:"Loading data…",loaded:"World Bank data loaded.",loadError:"Could not load data. Please try again later.",missing:"No data available",searchPlaceholder:"Search country…",noMatches:"No matching country found.",year:"Year",source:"Source",notSelected:"Not selected",aiThinking:"AI is preparing a response…",aiError:"Could not connect to the AI service. Please try again later.",aiDisclaimer:"AI output is not official data; verify before use.",noDataRows:"No values are currently available for this indicator."
+      },
+      ru: {
+        navHome:"Главная",navMap:"Эко-карта",navStats:"Статистика",navProblems:"Экологические проблемы",navNews:"Эко-новости",navAI:"ИИ-консультант",navAbout:"О проекте",
+        homeTitle:"Экологическое состояние планеты",homeLead:"Изучайте и сравнивайте мировые экологические показатели на основе официальных международных наборов данных.",homeCountries:"Страны с данными",homeCountriesHint:"Страны, возвращённые API Всемирного банка",homeIndicators:"Показатели",homeIndicatorsHint:"Для каждого значения указан год наблюдения",homeSource:"Основной источник данных",homeSourceHint:"Открытый международный API данных",homeUpdated:"Последний запрос данных",homeUpdatedHint:"Время запроса данных сайтом",homeExplore:"Разделы платформы",homeMapTitle:"Экологическая карта",homeMapText:"Выберите страну на глобусе и просмотрите доступные показатели с годами наблюдений.",homeStatsTitle:"Экологическая статистика",homeStatsText:"Выберите показатель и сравните доступные значения по странам.",homeProblemsTitle:"Экологические проблемы",homeProblemsText:"Изучайте климат, воздух, воду, леса и биоразнообразие.",openSection:"Открыть раздел",homePrinciples:"Принципы работы с данными",principleSource:"Указывать источник",principleSourceText:"Для каждого показателя указаны источник и год наблюдения.",principleMissing:"Отсутствующие значения",principleMissingText:"Если в официальном источнике нет значения, оно не заменяется предположением.",principleDelay:"Задержка публикации",principleDelayText:"API регулярно проверяется, но публикация нового статистического года может задерживаться.",
+        mapTitle:"Глобальная экологическая карта",mapLead:"Выберите страну на глобусе. Показываются только доступные значения источника; цвет карты отражает среднегодовое воздействие PM2.5.",legendTitle:"Среднегодовое воздействие PM2.5",noData:"Нет данных",legendNote:"Эти цвета не являются AQI или общим экологическим рейтингом.",selectCountry:"Выберите страну",selectCountryHint:"Выберите страну на глобусе или воспользуйтесь поиском.",metricPopulation:"Население",metricCo2:"CO₂ / на человека",metricForest:"Площадь лесов",metricPm:"PM2.5",metricWater:"Водный стресс",metricRenewable:"Возобновляемая энергия",countrySources:"Источники показателей",countrySourceHint:"Источники и годы появятся после выбора страны.",mapNotice:"PM2.5 — это не AQI. Значения являются годовыми оценками на уровне страны.",
+        statsTitle:"Экологическая статистика",statsLead:"Выберите показатель. Список показывает последнее доступное значение для каждой страны; годы наблюдений могут различаться.",chooseIndicator:"Выберите показатель",statsTop:"Наибольшие значения (среди доступных наблюдений)",statsTable:"Значения по странам",tableCountry:"Страна",tableValue:"Значение",tableYear:"Год",tableSource:"Источник",
+        problemsTitle:"Глобальные экологические проблемы",problemsLead:"Информация об основных экологических нагрузках, их причинах и способах их снижения.",climateTitle:"Изменение климата",climateText:"Парниковые газы удерживают тепло в атмосфере. Энергетика, транспорт, промышленность и изменения землепользования влияют на выбросы.",climateCause:"Причина: ископаемое топливо и изменение земного покрова.",climateEffect:"Последствия: волны жары, изменение осадков и повышение уровня моря.",climateSolution:"Меры: энергоэффективность, чистая энергия и адаптационное планирование.",airTitle:"Загрязнение воздуха",airText:"Мелкие частицы, такие как PM2.5, могут долго находиться в воздухе и проникать в организм при дыхании.",airCause:"Причина: транспорт, производство электроэнергии, промышленность и сжигание топлива.",airEffect:"Последствия: вред здоровью людей и экосистемам.",airSolution:"Меры: сокращение выбросов, общественный транспорт и более чистое отопление.",waterTitle:"Нехватка воды и водный стресс",waterText:"Водный стресс показывает долю забора пресной воды относительно доступных возобновляемых ресурсов с учётом экологических потребностей в воде.",waterCause:"Причина: неэффективное орошение, рост спроса и засухи.",waterEffect:"Последствия: давление на водоснабжение, сельское хозяйство и природу.",waterSolution:"Меры: экономия воды, сокращение потерь и управление бассейнами.",forestTitle:"Сокращение лесов",forestText:"Леса важны для круговорота углерода, почв, водного режима и биоразнообразия.",forestCause:"Причина: преобразование земель, незаконная вырубка, пожары и инфраструктурное давление.",forestEffect:"Последствия: потеря мест обитания и сокращение запасов углерода.",forestSolution:"Меры: устойчивое лесопользование, восстановление и предотвращение пожаров.",bioTitle:"Биоразнообразие",bioText:"Сокращение видов, генетического разнообразия и экосистем влияет на устойчивость природы.",bioCause:"Причина: изменение мест обитания, загрязнение, инвазивные виды и чрезмерное использование ресурсов.",bioEffect:"Последствия: давление на экосистемные услуги и продовольственные системы.",bioSolution:"Меры: охраняемые территории и восстановление природы.",wasteTitle:"Отходы и пластик",wasteText:"Неправильное управление отходами может наносить вред почве, воде и морской среде.",wasteCause:"Причина: чрезмерное потребление, одноразовые товары и слабая система сортировки.",wasteEffect:"Последствия: загрязнение, потеря ресурсов и ущерб природе.",wasteSolution:"Меры: сокращение, повторное использование, сортировка и безопасная переработка.",
+        newsTitle:"Экологические новости и отчёты",newsLead:"Здесь собраны официальные страницы новостей и отчётов международных организаций. Открывайте ссылки, чтобы читать последние публикации непосредственно из источников.",newsNotice:"Непроверенные или вымышленные заголовки не отображаются. Обновления доступны на официальных страницах организаций.",newsUnepTitle:"Программа ООН по окружающей среде",newsUnepText:"Официальные новости и отчёты о глобальной экологической политике, загрязнении, природе и климате.",newsWmoTitle:"Всемирная метеорологическая организация",newsWmoText:"Новости о климате, погодных рисках и глобальном мониторинге.",newsWhoTitle:"Всемирная организация здравоохранения",newsWhoText:"Публикации о загрязнении воздуха, климате и здоровье человека.",newsFaoTitle:"Продовольственная и сельскохозяйственная организация",newsFaoText:"Новости о воде, земле, лесах и сельскохозяйственных ресурсах.",newsWbTitle:"Всемирный банк — окружающая среда",newsWbText:"Аналитика по экологическому развитию, климатическому финансированию и странам.",newsIpccTitle:"Межправительственная группа экспертов по изменению климата",newsIpccText:"Научные оценки и специальные доклады о климате и рисках.",visitSource:"Открыть официальный сайт ↗",
+        aiTitle:"ИИ-экологический консультант",aiLead:"Задавайте вопросы об экологии, климате, воде, воздухе и устойчивых решениях. Проверяйте ответы ИИ по официальным источникам.",aiCountryLabel:"Страна для контекста (необязательно)",aiCountryHint:"Если страна выбрана, доступные данные добавляются в контекст вопроса.",aiPrivacy:"Ваш вопрос отправляется стороннему ИИ-сервису. Не вводите личные или конфиденциальные сведения. Ответ ИИ не является официальной статистикой.",aiIdeas:"Примеры вопросов",aiWelcome:"Здравствуйте! Задайте вопрос об экологии.",send:"Отправить",
+        aboutTitle:"О проекте EkoMuammo",aboutLead:"EkoMuammo — образовательная платформа, представляющая открытые международные экологические данные в понятном и сопоставимом формате.",aboutMission:"Цель проекта",aboutMissionText:"Собрать экологические показатели стран в одном месте, прозрачно показывать источники и повышать экологическую грамотность.",aboutMethod:"Методология данных",aboutMethodText:"Для каждого показателя выбирается последнее доступное наблюдение по стране. Годы могут различаться; пропущенные значения не рассчитываются.",aboutSources:"Источники данных",aboutLimits:"Ограничения и точность",limit1:"«Последнее значение» не обязательно относится к текущему году. Международная статистика может публиковаться с задержкой.",limit2:"Показатели имеют разные методологии, периоды и охват.",limit3:"PM2.5 — это не AQI и не измерение в реальном времени отдельной станции мониторинга.",limit4:"Цвет глобуса — только визуальная подсказка по PM2.5, а не общий рейтинг экологических проблем.",limit5:"Ответы ИИ генерируются автоматически; важные выводы следует проверять по официальным источникам.",author:"Автор проекта",footerText:"Образовательный проект на основе открытых данных.",
+        loading:"Загрузка данных…",loaded:"Данные Всемирного банка загружены.",loadError:"Не удалось загрузить данные. Попробуйте позже.",missing:"Нет доступных данных",searchPlaceholder:"Поиск страны…",noMatches:"Страна не найдена.",year:"Год",source:"Источник",notSelected:"Не выбрано",aiThinking:"ИИ готовит ответ…",aiError:"Не удалось подключиться к ИИ-сервису. Попробуйте позже.",aiDisclaimer:"Ответ ИИ не является официальными данными; проверяйте информацию.",noDataRows:"Для этого показателя пока нет значений."
+      }
+    };
 
-            if (updatedFeature) {
-                selectedCountry = updatedFeature.__profile;
-                renderCountryPanel(selectedCountry);
-            }
-        }
+    const indicatorMeta = {
+      "SP.POP.TOTL": {unit:"people",name:{uz:"Aholi soni",en:"Population",ru:"Население"},description:{uz:"Mamlakatning jami aholisi.",en:"Total population of the country.",ru:"Общая численность населения страны."}},
+      "EN.GHG.CO2.PC.CE.AR5": {unit:"t CO₂e/kishi",name:{uz:"CO₂ chiqindisi / kishi",en:"CO₂ emissions / capita",ru:"Выбросы CO₂ / на человека"},description:{uz:"Aholi jon boshiga CO₂ ekvivalenti chiqindilari.",en:"CO₂-equivalent emissions per person.",ru:"Выбросы в эквиваленте CO₂ на человека."}},
+      "AG.LND.FRST.ZS": {unit:"%",name:{uz:"O‘rmonlar ulushi",en:"Forest area",ru:"Доля лесов"},description:{uz:"O‘rmon maydonining umumiy quruqlik maydoniga nisbati.",en:"Forest area as a share of land area.",ru:"Площадь лесов в процентах от площади суши."}},
+      "EN.ATM.PM25.MC.M3": {unit:"µg/m³",name:{uz:"PM2.5 ta’sirlanishi",en:"PM2.5 exposure",ru:"Воздействие PM2.5"},description:{uz:"Aholi vazniga ko‘ra hisoblangan yillik o‘rtacha PM2.5 ta’sirlanishi; AQI emas.",en:"Population-weighted annual mean PM2.5 exposure; not AQI.",ru:"Среднегодовое воздействие PM2.5 с учётом населения; не AQI."}},
+      "ER.H2O.FWST.ZS": {unit:"%",name:{uz:"Suv stressi",en:"Water stress",ru:"Водный стресс"},description:{uz:"Chuchuk suv olishning mavjud qayta tiklanuvchi resurslarga nisbati.",en:"Freshwater withdrawals relative to available renewable resources.",ru:"Забор пресной воды относительно доступных возобновляемых ресурсов."}},
+      "EG.FEC.RNEW.ZS": {unit:"%",name:{uz:"Qayta tiklanuvchi energiya",en:"Renewable energy",ru:"Возобновляемая энергия"},description:{uz:"Yakuniy energiya iste’molida qayta tiklanuvchi manbalar ulushi.",en:"Renewables as a share of total final energy consumption.",ru:"Доля возобновляемых источников в конечном энергопотреблении."}}
+    };
 
-        console.log("World Bank ma'lumotlari yuklandi!");
+    let currentLang = "uz";
+    let ecoData = null;
+    let countries = [];
+    let selectedFeature = null;
+    let globe = null;
+    let hoverFeature = null;
 
-    } catch (error) {
-        console.error("World Bank xatosi:", error);
+    const $ = (id) => document.getElementById(id);
+    const tr = (key) => translations[currentLang][key] || translations.uz[key] || key;
+    const fmt = (value, maximumFractionDigits = 2) => {
+      if (value === null || value === undefined || !Number.isFinite(Number(value))) return tr("missing");
+      return new Intl.NumberFormat(currentLang === "uz" ? "uz-UZ" : currentLang === "ru" ? "ru-RU" : "en-US", {maximumFractionDigits}).format(Number(value));
+    };
+    const countryName = (feature) => {
+      const p = feature.properties || {};
+      return p.ADMIN || p.NAME_EN || p.NAME || "Unknown";
+    };
+    const isoCode = (feature) => {
+      const p = feature.properties || {};
+      const candidates = [p.ISO_A3, p.ADM0_A3, p.SOV_A3];
+      return candidates.find(code => code && code !== "-99") || null;
+    };
+    const valueFor = (feature, code) => {
+      const iso = isoCode(feature);
+      return ecoData?.countries?.[iso]?.[code] || null;
+    };
+    const latestLabel = (feature, code, digits = 2) => {
+      const item = valueFor(feature, code);
+      return item ? `${fmt(item.value, digits)} ${indicatorMeta[code].unit}` : tr("missing");
+    };
+
+    function setPage(page) {
+      document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === `page-${page}`));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.toggle("active", el.dataset.page === page));
+      $("eco-sidebar").classList.remove("open");
+      if (page === "map") {
+        setTimeout(() => {
+          if (globe) globe.width($("globeViz").clientWidth).height($("globeViz").clientHeight);
+        }, 80);
+      }
     }
-}
-        const uiText = {
-            uz: {
-                aboutBtn: "Sayt haqida",
-                subtitle: "3D Yer sharidan davlatni tanlang va ekologik tahlilni ko‘ring",
-                searchPlaceholder: "Davlat nomini qidiring...",
-                legendTitle: "Ekologik Xavf Darajasi:",
-                riskLow: "Yaxshi (Barqaror)",
-                riskMed: "O‘rtacha xavf",
-                riskHigh: "Yuqori xavf (Kritik)",
-                notSelected: "Tanlanmagan",
-                riskUnknown: "Ma’lumot yetarli emas",
-                worldTitle: "Dunyo Xaritasi",
-                clickPrompt: "Yer sharidan istalgan davlatni bosing",
-                lblAqi: "Havo sifati (AQI)",
-                lblCo2: "CO₂ (tonna/kishi)",
-                lblForest: "O‘rmon hududi",
-                lblWater: "Suv tanqisligi",
-                lblProblems: "Asosiy ekologik muammolar:",
-                initialList: "3D Yer sharidagi istalgan davlat ustiga bosing yoki chap tomondagi qidiruvdan foydalaning...",
-                aiTitle: "EkoMuammo AI Maslahatchi",
-                q1: "Asosiy muammolar?",
-                q2: "Qanday yechim bor?",
-                q3: "2030 prognozi?",
-                aiWelcome: "Salom! 3D xaritadan davlatni tanlang va uning ekologik holati bo‘yicha istalgan savolingizni yozing.",
-                inputPlaceholder: "Tanlangan davlat haqida savol bering...",
-                sendBtn: "Yuborish",
-                authorLabel: "Sayt muallifi:",
-                selectFirst: "Iltimos, avval 3D Yer sharidan biror davlatni tanlang!",
-                thinking: "AI tahlil qilmoqda...",
-                aboutHtml: `
-                    <p><b>EkoMuammo 3D</b> — dunyoning barcha 195+ davlatlaridagi ekologik vaziyatni interaktiv 3D Yer shari orqali kuzatish va tahlil qilish platformasi.</p>
-                    <ul class="space-y-1.5 list-disc pl-4 text-slate-300">
-                        <li><b>3D Interaktiv Globus:</b> Davlatlarning ekologik xavf darajasini ranglar orqali ko‘rish va yaqinlashtirish.</li>
-                        <li><b>Ekologik Ko‘rsatkichlar:</b> Mavjud va tekshirilgan manbalarga qarab havo sifati (AQI), CO₂ chiqindilari, o‘rmonlar ulushi va suv tanqisligi ma'lumotlari.</li>
-                        <li><b>Jonli AI Maslahatchi:</b> Tanlangan davlatning ekologik muammolari va yechimlari bo‘yicha sun'iy intellekt bilan suhbatlashish.</li>
-                        <li><b>Ko‘p tilli interfeys:</b> O‘zbek, Ingliz va Rus tillarida to‘liq ishlash imkoniyati.</li>
-                    </ul>
-                    <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700/70 text-[11px] text-slate-400">
-                        <b>Ma'lumotlar manbasi va mas'uliyat cheklovi (Disclaimer):</b> Saytdagi ko‘rsatkichlar IQAir, Jahon banki (World Bank), UNEP va Natural Earth ochiq ma'lumotlariga asoslangan bo‘lib, faqat ma'rifiy va tahliliy maqsadlarda taqdim etiladi.
-                    </div>
-                `
-            },
-            en: {
-                aboutBtn: "About",
-                subtitle: "Select a country on the 3D globe to view ecological analysis",
-                searchPlaceholder: "Search country name...",
-                legendTitle: "Ecological Risk Level:",
-                riskLow: "Good (Stable)",
-                riskMed: "Moderate Risk",
-                riskHigh: "High Risk (Critical)",
-                notSelected: "Not Selected",
-                riskUnknown: "Insufficient data",
-                worldTitle: "World Map",
-                clickPrompt: "Click any country on the 3D globe",
-                lblAqi: "Air Quality (AQI)",
-                lblCo2: "CO₂ (tons/capita)",
-                lblForest: "Forest Area",
-                lblWater: "Water Stress",
-                lblProblems: "Key Ecological Issues:",
-                initialList: "Click any country on the 3D globe or use the search bar on the left...",
-                aiTitle: "EkoMuammo AI Advisor",
-                q1: "Main problems?",
-                q2: "What are the solutions?",
-                q3: "2030 forecast?",
-                aiWelcome: "Hello! Select a country on the 3D map and ask any question about its environmental status.",
-                inputPlaceholder: "Ask about the selected country...",
-                sendBtn: "Send",
-                authorLabel: "Website Author:",
-                selectFirst: "Please select a country on the 3D globe first!",
-                thinking: "AI is analyzing...",
-                aboutHtml: `
-                    <p><b>EkoMuammo 3D</b> is an interactive platform for monitoring and analyzing environmental conditions across 195+ countries on a 3D Earth globe.</p>
-                    <ul class="space-y-1.5 list-disc pl-4 text-slate-300">
-                        <li><b>3D Interactive Globe:</b> Visualize environmental risk levels by color and explore regions smoothly.</li>
-                        <li><b>Environmental Indicators:</b> Available verified data on air quality (AQI), CO₂ emissions, forest coverage, and water stress.</li>
-                        <li><b>Live AI Advisor:</b> Ask an AI assistant tailored specifically to the selected country's ecological data.</li>
-                        <li><b>Multilingual Support:</b> Available in Uzbek, English, and Russian.</li>
-                    </ul>
-                    <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700/70 text-[11px] text-slate-400">
-                        <b>Data Sources & Disclaimer:</b> Indicators are based on open datasets from IQAir, World Bank, UNEP, and Natural Earth, provided solely for educational and analytical purposes.
-                    </div>
-                `
-            },
-            ru: {
-                aboutBtn: "О сайте",
-                subtitle: "Выберите страну на 3D-глобусе для экологического анализа",
-                searchPlaceholder: "Поиск страны...",
-                legendTitle: "Уровень экологического риска:",
-                riskLow: "Хороший (Стабильный)",
-                riskMed: "Средний риск",
-                riskHigh: "Высокий риск (Критично)",
-                notSelected: "Не хватает данных",
-                riskUnknown: "Недостаточно данных",
-                worldTitle: "Карта Мира",
-                clickPrompt: "Нажмите на любую страну на 3D-глобусе",
-                lblAqi: "Качество воздуха (AQI)",
-                lblCo2: "CO₂ (тонн/чел)",
-                lblForest: "Площадь лесов",
-                lblWater: "Дефицит воды",
-                lblProblems: "Основные экологические проблемы:",
-                initialList: "Нажмите на любую страну на 3D-глобусе или воспользуйтесь поиском слева...",
-                aiTitle: "EkoMuammo ИИ-Консультант",
-                q1: "Главные проблемы?",
-                q2: "Какие есть решения?",
-                q3: "Прогноз на 2030?",
-                aiWelcome: "Здравствуйте! Выберите страну на 3D-карте и задайте любой вопрос о её экологии.",
-                inputPlaceholder: "Задайте вопрос о выбранной стране...",
-                sendBtn: "Отправить",
-                authorLabel: "Автор сайта:",
-                selectFirst: "Пожалуйста, сначала выберите страну на 3D-глобусе!",
-                thinking: "ИИ анализирует...",
-                aboutHtml: `
-                    <p><b>EkoMuammo 3D</b> — интерактивная платформа для мониторинга и анализа экологической ситуации более чем в 195 странах мира на 3D-глобусе.</p>
-                    <ul class="space-y-1.5 list-disc pl-4 text-slate-300">
-                        <li><b>Интерактивный 3D-глобус:</b> Визуализация уровней экологического риска цветом и удобная навигация.</li>
-                        <li><b>Точные показатели:</b> Индекс качества воздуха (AQI), выбросы CO₂ на душу населения, лесистость и водный стресс.</li>
-                        <li><b>Живой ИИ-консультант:</b> Общение с искусственным интеллектом по проблемам и решениям выбранной страны.</li>
-                        <li><b>Мультиязычность:</b> Полная поддержка узбекского, английского и русского языков.</li>
-                    </ul>
-                    <div class="bg-slate-800/70 p-3 rounded-xl border border-slate-700/70 text-[11px] text-slate-400">
-                        <b>Источники данных и отказ от ответственности:</b> Показатели основаны на открытых данных IQAir, Всемирного банка, ЮНЕП и Natural Earth и представлены исключительно в образовательных целях.
-                    </div>
-                `
-            }
-        };
 
-        const customEcoDB = {
-            UZB: {
-                names: { uz: "O‘zbekiston", en: "Uzbekistan", ru: "Узбекистан" },
-                region: { uz: "Markaziy Osiyo", en: "Central Asia", ru: "Центральная Азия" },
-                risk: "high", aqi: "118", co2: "3.4 t", forest: "7.7%", water: "82% (Yuqori)",
-                problems: {
-                    uz: ["Orol dengizi qurishi va yiliga 100 mln tonna tuz-chang ko‘tarilishi.", "Toshkent va sanoat shaharlarida PM2.5 chang zarralari me'yordan yuqori.", "Sug‘orishda suv yo‘qotilishi va tuproq sho‘rlanishi."],
-                    en: ["Aral Sea desiccation causing 100M tons of toxic salt-dust storms annually.", "High PM2.5 air pollution in Tashkent and industrial zones.", "High irrigation water loss and soil salinization."],
-                    ru: ["Высыхание Аральского моря и пыльно-солевые бури (100 млн тонн в год).", "Высокое загрязнение воздуха частицами PM2.5 в Ташкенте.", "Потери воды при орошении и засоление почв."]
-                }
-            },
-            KAZ: {
-                names: { uz: "Qozog‘iston", en: "Kazakhstan", ru: "Казахстан" },
-                region: { uz: "Markaziy Osiyo", en: "Central Asia", ru: "Центральная Азия" },
-                risk: "high", aqi: "95", co2: "14.1 t", forest: "1.3%", water: "68% (Yuqori)",
-                problems: {
-                    uz: ["Ko‘mir elektr stansiyalari tufayli CO₂ chiqindilari yuqori.", "Balxash ko‘li sathining pasayishi va cho‘llanish (66%).", "Sanoat shaharlarida havo ifloslanishi."],
-                    en: ["High per-capita CO₂ emissions due to coal power plants.", "Shrinking Lake Balkhash and desertification across 66% of land.", "Heavy industrial air pollution in Temirtau and Oskemen."],
-                    ru: ["Высокие выбросы CO₂ из-за угольных электростанций.", "Обмеление озера Балхаш и опустынивание (66% территории).", "Промышленное загрязнение воздуха в Темиртау и Усть-Каменогорске."]
-                }
-            },
-            KGZ: {
-                names: { uz: "Qirg‘iziston", en: "Kyrgyzstan", ru: "Кыргызстан" },
-                region: { uz: "Markaziy Osiyo", en: "Central Asia", ru: "Центральная Азия" },
-                risk: "medium", aqi: "105", co2: "1.5 t", forest: "6.9%", water: "35% (O‘rtacha)",
-                problems: {
-                    uz: ["Bishkek shahrida qishki isitish mavsumida kuchli smog.", "Tog‘ muzliklarining tez erishi.", "Konchilik chiqindilari (uran qoldiqlari) xavfi."],
-                    en: ["Severe winter smog in Bishkek from coal heating.", "Rapid melting of Tian Shan glaciers.", "Legacy mining tailings hazards."],
-                    ru: ["Сильный зимний смог в Бишкеке из-за отопления углём.", "Ускоренное таяние горных ледников.", "Экологические риски хвостохранилищ."]
-                }
-            },
-            TJK: {
-                names: { uz: "Tojikiston", en: "Tajikistan", ru: "Таджикистан" },
-                region: { uz: "Markaziy Osiyo", en: "Central Asia", ru: "Центральная Азия" },
-                risk: "medium", aqi: "88", co2: "1.0 t", forest: "3.0%", water: "30% (Past)",
-                problems: {
-                    uz: ["Pomir muzliklarining qisqarishi.", "Tog‘li hududlarda tuproq eroziyasi va sel xavfi.", "Chang bo‘ronlari (afg‘on shamoli)."],
-                    en: ["Retreating Pamir glaciers affecting regional water supply.", "Soil erosion and landslides in mountainous areas.", "Seasonal dust storms."],
-                    ru: ["Сокращение ледников Памира.", "Эрозия почв и сели в горных районах.", "Сезонные пыльные бури."]
-                }
-            },
-            TKM: {
-                names: { uz: "Turkmaniston", en: "Turkmenistan", ru: "Туркменистан" },
-                region: { uz: "Markaziy Osiyo", en: "Central Asia", ru: "Центральная Азия" },
-                risk: "high", aqi: "98", co2: "11.8 t", forest: "8.8%", water: "88% (Juda yuqori)",
-                problems: {
-                    uz: ["Neft-gaz konlaridan metan gazi sizib chiqishi.", "Qoraqum cho‘li kengayishi va suv tanqisligi.", "Kaspiy dengizi sathining pasayishi."],
-                    en: ["Major methane leaks from oil and gas infrastructure.", "Severe water scarcity and Karakum desertification.", "Declining Caspian Sea water levels."],
-                    ru: ["Утечки метана на нефтегазовых месторождениях.", "Острый дефицит воды и опустынивание.", "Снижение уровня Каспийского моря."]
-                }
-            },
-            CHN: {
-                names: { uz: "Xitoy", en: "China", ru: "Китай" },
-                region: { uz: "Sharqiy Osiyo", en: "East Asia", ru: "Восточная Азия" },
-                risk: "high", aqi: "132", co2: "8.0 t", forest: "23.3%", water: "58% (O‘rtacha)",
-                problems: {
-                    uz: ["Global CO₂ chiqindilarining ~30% qismi shu davlat hissasiga to‘g‘ri keladi.", "Megapolislarda sanoat va transport tutuni (smog).", "Daryolarning sanoat chiqindilari bilan ifloslanishi."],
-                    en: ["World's largest emitter (~30% of global CO₂).", "Industrial and urban smog in major cities.", "Water pollution from manufacturing sectors."],
-                    ru: ["Крупнейший источник выбросов CO₂ (~30% мировых).", "Промышленный смог в мегаполисах.", "Загрязнение рек промышленными стоками."]
-                }
-            },
-            RUS: {
-                names: { uz: "Rossiya", en: "Russia", ru: "Россия" },
-                region: { uz: "Yevrosiyo", en: "Eurasia", ru: "Евразия" },
-                risk: "medium", aqi: "55", co2: "11.4 t", forest: "49.8%", water: "18% (Past)",
-                problems: {
-                    uz: ["Sibirda abadiy muzliklarning erishi va metan ajralishi.", "Yozgi yirik tayga o‘rmon yong‘inlari.", "Sanoat markazlarida havo ifloslanishi."],
-                    en: ["Permafrost thaw in Siberia releasing methane.", "Massive summer wildfires in Siberian taiga.", "Industrial emissions in Norilsk and Ural cities."],
-                    ru: ["Таяние вечной мерзлоты в Сибири и выбросы метана.", "Крупные лесные пожары в тайге.", "Промышленные выбросы в Норильске и на Урале."]
-                }
-            },
-            USA: {
-                names: { uz: "AQSH", en: "United States", ru: "США" },
-                region: { uz: "Shimoliy Amerika", en: "North America", ru: "Северная Америка" },
-                risk: "medium", aqi: "48", co2: "14.9 t", forest: "33.9%", water: "32% (O‘rtacha)",
-                problems: {
-                    uz: ["Aholi jon boshiga energiya iste'moli va uglerod izi yuqori.", "G‘arbiy shtatlarda kuchli o‘rmon yong‘inlari va qurg‘oqchilik.", "Plastik chiqindilar hajmining kattaligi."],
-                    en: ["High per-capita carbon footprint and energy use.", "Severe wildfires and drought in Western states.", "High volume of plastic waste."],
-                    ru: ["Высокий углеродный след на душу населения.", "Лесные пожары и засухи в западных штатах.", "Большой объём пластиковых отходов."]
-                }
-            },
-            BRA: {
-                names: { uz: "Braziliya", en: "Brazil", ru: "Бразилия" },
-                region: { uz: "Janubiy Amerika", en: "South America", ru: "Южная Америка" },
-                risk: "medium", aqi: "42", co2: "2.2 t", forest: "59.4%", water: "15% (Past)",
-                problems: {
-                    uz: ["Amazonka tropik o‘rmonlarining kesilishi va yoqilishi.", "Biologik xilma-xillikning kamayishi.", "Chiqindilarni qayta ishlash muammolari."],
-                    en: ["Deforestation and fires in the Amazon rainforest.", "Loss of unique biodiversity.", "Urban waste management challenges."],
-                    ru: ["Вырубка и пожары в тропических лесах Амазонки.", "Сокращение биоразнообразия.", "Проблемы переработки городских отходов."]
-                }
-            },
-            DEU: {
-                names: { uz: "Germaniya", en: "Germany", ru: "Германия" },
-                region: { uz: "Yevropa", en: "Europe", ru: "Европа" },
-                risk: "low", aqi: "31", co2: "7.7 t", forest: "32.7%", water: "22% (Past)",
-                problems: {
-                    uz: ["Sanoatlashgan hududlarda energiya balansini saqlash.", "Qishloq xo‘jaligida nitratlar tufayli tuproqqa bosim."],
-                    en: ["Balancing industrial energy transition.", "Agricultural nitrate pressure on soil and groundwater."],
-                    ru: ["Баланс энергоперехода в промышленности.", "Нагрузка на почвы из-за нитратов в сельском хозяйстве."]
-                }
-            }
-        };
-function getCountryProfile(feature) {
-    const props = feature.properties || {};
-    const iso = (props.ISO_A3 && props.ISO_A3 !== "-99")
-        ? props.ISO_A3
-        : (props.ADM0_A3 || "WLD");
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => setPage(btn.dataset.page)));
+    document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => setPage(btn.dataset.go)));
+    $("mobile-menu").addEventListener("click", () => $("eco-sidebar").classList.toggle("open"));
 
-    const rawName = props.NAME || props.ADMIN || "Unknown";
-    const continent = props.CONTINENT || "World";
+    function setLanguage(lang) {
+      if (!translations[lang]) return;
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (translations[lang][key]) el.textContent = translations[lang][key];
+      });
+      document.querySelectorAll(".lang-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.lang === lang));
+      $("country-search").placeholder = tr("searchPlaceholder");
+      $("ai-input").placeholder = lang === "uz" ? "Savolingizni yozing…" : lang === "ru" ? "Введите вопрос…" : "Write your question…";
+      renderCountryPanel(selectedFeature);
+      renderStatistics();
+      renderHomeStatus();
+      renderSearchResults($("country-search").value.trim());
+      populateAICountries();
+    }
+    document.querySelectorAll(".lang-btn").forEach(btn => btn.addEventListener("click", () => setLanguage(btn.dataset.lang)));
 
-    const base = customEcoDB[iso] || {
-        names: { uz: rawName, en: rawName, ru: rawName },
-        region: { uz: continent, en: continent, ru: continent },
-        risk: "unknown",
-        aqi: null,
-        water: null,
-        problems: {
-            uz: ["Bu davlat bo‘yicha tekshirilgan ekologik ko‘rsatkichlar hozircha mavjud emas."],
-            en: ["Verified environmental indicators are not currently available for this country."],
-            ru: ["Проверенные экологические показатели для этой страны пока недоступны."]
+    function renderHomeStatus() {
+      $("home-country-count").textContent = ecoData ? fmt(ecoData.countryCount, 0) : "—";
+      $("home-indicator-count").textContent = String(Object.keys(indicatorMeta).length);
+      $("home-updated").textContent = ecoData?.fetchedAt ? new Date(ecoData.fetchedAt).toLocaleString(currentLang === "uz" ? "uz-UZ" : currentLang === "ru" ? "ru-RU" : "en-US") : "—";
+      if (ecoData) {
+        $("global-data-status").textContent = `${tr("loaded")} ${ecoData.countryCount} · ${new Date(ecoData.fetchedAt).toLocaleString()}`;
+        $("global-data-status").className = "success-note";
+      }
+    }
+
+    async function loadEcoData() {
+      $("global-data-status").textContent = tr("loading");
+      try {
+        const response = await fetch(DATA_URL, {headers:{"Accept":"application/json"}});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        if (!payload.success || !payload.countries) throw new Error(payload.error || "Invalid data payload");
+        ecoData = payload;
+        renderHomeStatus();
+        if (countries.length) {
+          countries.forEach(feature => { feature.__eco = profileFor(feature); });
+          if (globe) globe.polygonsData(countries);
         }
-    };
+        renderCountryPanel(selectedFeature);
+        renderStatistics();
+        populateAICountries();
+      } catch (error) {
+        console.error("EkoMuammo data error:", error);
+        $("global-data-status").textContent = tr("loadError");
+        $("global-data-status").className = "notice";
+      }
+    }
 
-    const wb = worldBankData[iso] || {};
+    function profileFor(feature) {
+      const iso = isoCode(feature);
+      return {iso, name:countryName(feature), region:feature.properties?.CONTINENT || "—"};
+    }
 
-    return {
-        iso,
-        ...base,
+    function pmColor(feature) {
+      const pm = valueFor(feature, INDICATOR_CODES.pm25)?.value;
+      if (pm === null || pm === undefined) return "rgba(100,116,139,.58)";
+      if (pm <= 5) return "rgba(16,185,129,.76)";
+      if (pm <= 15) return "rgba(245,158,11,.78)";
+      return "rgba(244,63,94,.78)";
+    }
 
-        population: wb["SP.POP.TOTL"]?.value ?? null,
-        populationYear: wb["SP.POP.TOTL"]?.year ?? null,
-
-        co2: wb["EN.GHG.CO2.PC.CE.AR5"]?.value ?? null,
-        co2Year: wb["EN.GHG.CO2.PC.CE.AR5"]?.year ?? null,
-
-        forest: wb["AG.LND.FRST.ZS"]?.value ?? null,
-        forestYear: wb["AG.LND.FRST.ZS"]?.year ?? null
-    };
-}
-
-
-        function setLanguage(lang) {
-            currentLang = lang;
-            document.querySelectorAll('.lang-btn').forEach(b => {
-                b.classList.remove('active');
-                b.classList.add('text-slate-300');
-            });
-            const activeBtn = document.getElementById('btn-' + lang);
-            activeBtn.classList.add('active');
-            activeBtn.classList.remove('text-slate-300');
-
-            const t = uiText[lang];
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (t[key]) el.textContent = t[key];
-            });
-            document.getElementById('country-search').placeholder = t.searchPlaceholder;
-            document.getElementById('chat-input').placeholder = t.inputPlaceholder;
-            document.getElementById('about-content').innerHTML = t.aboutHtml;
-
-            if (selectedCountry) renderCountryPanel(selectedCountry);
-        }
-
-        // Modal boshqaruvi
-        const modal = document.getElementById('about-modal');
-        document.getElementById('about-btn').onclick = () => {
-            document.getElementById('about-content').innerHTML = uiText[currentLang].aboutHtml;
-            modal.classList.remove('hidden');
-        };
-        document.getElementById('close-modal').onclick = () => modal.classList.add('hidden');
-        modal.onclick = (e) => { if (e.target === modal) modal.classList.add('hidden'); };
-
-        // 3D Globusni ishga tushirish
-        const globeElem = document.getElementById('globeViz');
-        const world = Globe()(globeElem)
-            .width(window.innerWidth)
-            .height(window.innerHeight)
-            .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
-            .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
-            .backgroundImageUrl('https://unpkg.com/three-globe/example/img/night-sky.png')
-            .atmosphereColor('#10b981')
-            .atmosphereAltitude(0.16)
-            .polygonAltitude(d => d === hoverD ? 0.045 : 0.015)
-            .polygonCapColor(d => {
-                const prof = d.__profile;
-                if (!prof) return 'rgba(51, 65, 85, 0.5)';
-                if (prof.risk === 'high') return d === hoverD ? 'rgba(244, 63, 94, 0.92)' : 'rgba(244, 63, 94, 0.65)';
-                if (prof.risk === 'medium') return d === hoverD ? 'rgba(245, 158, 11, 0.92)' : 'rgba(245, 158, 11, 0.65)';
-                if (prof.risk === 'unknown') return d === hoverD ? 'rgba(148, 163, 184, 0.8)' : 'rgba(100, 116, 139, 0.45)';
-                return d === hoverD ? 'rgba(16, 185, 129, 0.92)' : 'rgba(16, 185, 129, 0.65)';
-            })
-            .polygonSideColor(() => 'rgba(15, 23, 42, 0.6)')
-            .polygonStrokeColor(() => '#0f172a')
-            .polygonLabel(({ __profile: p }) => {
-                if (!p) return '';
-                const aqiLabel = p.aqi ?? (currentLang === 'uz' ? 'Ma’lumot yo‘q' : currentLang === 'ru' ? 'Нет данных' : 'No data');
-                return `<div style="background:rgba(15,23,42,0.9);padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);font-family:Inter,sans-serif;font-size:12px;color:#fff;">
-                    <b>${p.names[currentLang]}</b> • AQI: <span style="color:#34d399;font-weight:700">${aqiLabel}</span>
-                </div>`;
-            })
-            .onPolygonHover(hover => {
-                hoverD = hover;
-                world.polygonAltitude(world.polygonAltitude()).polygonCapColor(world.polygonCapColor());
-                globeElem.style.cursor = hover ? 'pointer' : 'grab';
-            })
-            .onPolygonClick(d => {
-                if (!d || !d.__profile) return;
-                selectAndFocusCountry(d);
-            });
-
-        let hoverD = null;
-        world.controls().autoRotate = true;
-        world.controls().autoRotateSpeed = 0.45;
-        world.pointOfView({ lat: 35, lng: 64, altitude: 2.1 }, 1000);
-
-        window.addEventListener('resize', () => {
-            world.width(window.innerWidth).height(window.innerHeight);
+    function initGlobe() {
+      if (typeof Globe !== "function") {
+        $("globeViz").textContent = "3D globe library could not be loaded.";
+        return;
+      }
+      globe = Globe()($("globeViz"))
+        .width($("globeViz").clientWidth)
+        .height($("globeViz").clientHeight)
+        .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
+        .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
+        .backgroundImageUrl("https://unpkg.com/three-globe/example/img/night-sky.png")
+        .atmosphereColor("#10b981")
+        .atmosphereAltitude(.16)
+        .polygonAltitude(d => d === hoverFeature ? .045 : .012)
+        .polygonCapColor(pmColor)
+        .polygonSideColor(() => "rgba(15,23,42,.55)")
+        .polygonStrokeColor(() => "rgba(15,23,42,.8)")
+        .polygonLabel(d => {
+          const pm = valueFor(d, INDICATOR_CODES.pm25);
+          const value = pm ? `${fmt(pm.value)} µg/m³ (${pm.year})` : tr("missing");
+          return `<div style="background:#0b1728;padding:8px 10px;border-radius:8px;color:#fff;font:12px Inter">${escapeHTML(countryName(d))}<br>PM2.5: ${escapeHTML(value)}</div>`;
+        })
+        .onPolygonHover(d => {
+          hoverFeature = d;
+          globe.polygonAltitude(globe.polygonAltitude()).polygonCapColor(pmColor);
+          $("globeViz").style.cursor = d ? "pointer" : "grab";
+        })
+        .onPolygonClick(d => {
+          if (d) {
+            selectedFeature = d;
+            renderCountryPanel(d);
+          }
         });
-
-        // GeoJSON ma'lumotlarini yuklash (Antarktida filtrlangan)
-        fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson')
-            .then(res => res.json())
-            .then(countries => {
-                const filtered = countries.features.filter(f => f.properties.ISO_A3 !== 'ATA' && f.properties.ADMIN !== 'Antarctica');
-                filtered.forEach(f => { f.__profile = getCountryProfile(f); });
-                allCountriesList = filtered;
-                world.polygonsData(filtered);
-            });
-
-        function getCentroid(feature) {
-            let coords = feature.geometry.coordinates;
-            if (feature.geometry.type === 'MultiPolygon') {
-                let maxLen = 0, best = coords[0][0];
-                coords.forEach(poly => { if (poly[0].length > maxLen) { maxLen = poly[0].length; best = poly[0]; } });
-                coords = best;
-            } else {
-                coords = coords[0];
-            }
-            let latSum = 0, lngSum = 0;
-            coords.forEach(pt => { lngSum += pt[0]; latSum += pt[1]; });
-            return { lat: latSum / coords.length, lng: lngSum / coords.length };
+      globe.controls().autoRotate = true;
+      globe.controls().autoRotateSpeed = .35;
+      globe.pointOfView({lat:35,lng:64,altitude:2.1},0);
+      window.addEventListener("resize", () => {
+        if (globe && $("page-map").classList.contains("active")) {
+          globe.width($("globeViz").clientWidth).height($("globeViz").clientHeight);
         }
+      });
+    }
 
-        function selectAndFocusCountry(feature) {
-            world.controls().autoRotate = false;
-            selectedCountry = feature.__profile;
-            renderCountryPanel(selectedCountry);
-            const center = getCentroid(feature);
-            world.pointOfView({ lat: center.lat, lng: center.lng, altitude: 1.5 }, 1000);
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    }
 
-            const t = uiText[currentLang];
-            const cName = selectedCountry.names[currentLang];
-            const msg = currentLang === 'uz'
-                ? `<b>${cName}</b> tanlandi (AQI: ${selectedCountry.aqi}). Ushbu davlat bo‘yicha istalgan savol bering!`
-                : currentLang === 'en'
-                ? `<b>${cName}</b> selected (AQI: ${selectedCountry.aqi}). Ask anything about this country!`
-                : `Выбрана страна: <b>${cName}</b> (AQI: ${selectedCountry.aqi}). Задайте любой вопрос!`;
-            addChatMessage(msg, 'bot');
-        }
+    async function loadGeoJSON() {
+      try {
+        const response = await fetch(GEOJSON_URL);
+        if (!response.ok) throw new Error(`GeoJSON HTTP ${response.status}`);
+        const json = await response.json();
+        countries = (json.features || []).filter(f => f.properties?.ISO_A3 !== "ATA" && f.properties?.ADMIN !== "Antarctica");
+        countries.forEach(f => { f.__eco = profileFor(f); });
+        if (globe) globe.polygonsData(countries);
+        renderSearchResults("");
+        populateAICountries();
+      } catch (error) {
+        console.error("GeoJSON error:", error);
+        $("search-results").textContent = "Map data could not be loaded.";
+      }
+    }
 
-        function renderCountryPanel(prof) {
-            const t = uiText[currentLang];
-            const badge = document.getElementById('country-status-badge');
-            document.getElementById('country-iso').textContent = prof.iso;
-            document.getElementById('country-name').textContent = prof.names[currentLang];
-            document.getElementById('country-region').textContent = prof.region[currentLang];
-
-            if (prof.risk === 'high') {
-                badge.textContent = t.riskHigh;
-                badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-rose-500/20 text-rose-400";
-            } else if (prof.risk === 'medium') {
-                badge.textContent = t.riskMed;
-                badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-400";
-            } else if (prof.risk === 'unknown') {
-                badge.textContent = t.riskUnknown;
-                badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-500/20 text-slate-300";
-            } else {
-                badge.textContent = t.riskLow;
-                badge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-400";
-            }
-
-            document.getElementById('stat-aqi').textContent = prof.aqi ?? "—";
-            document.getElementById('stat-co2').textContent = prof.co2 ?? "—";
-            document.getElementById('stat-forest').textContent = prof.forest ?? "—";
-            document.getElementById('stat-water').textContent = prof.water ?? "—";
-
-            const probs = prof.problems[currentLang] || prof.problems.en;
-            document.getElementById('problems-list').innerHTML = probs.map(p =>
-                `<li class="flex gap-2"><span class="text-emerald-400">•</span><span>${p}</span></li>`
-            ).join('');
-        }
-
-        // Qidiruv funksiyasi
-        const searchInput = document.getElementById('country-search');
-        const searchResults = document.getElementById('search-results');
-
-        searchInput.addEventListener('input', () => {
-            const q = searchInput.value.trim().toLowerCase();
-            if (!q) { searchResults.classList.add('hidden'); return; }
-
-            const matches = allCountriesList.filter(f => {
-                const n = f.__profile.names;
-                return n.uz.toLowerCase().includes(q) || n.en.toLowerCase().includes(q) || n.ru.toLowerCase().includes(q);
-            }).slice(0, 8);
-
-            if (matches.length === 0) {
-                searchResults.classList.add('hidden');
-                return;
-            }
-
-            searchResults.innerHTML = matches.map((f, idx) =>
-                `<div class="px-3 py-2 hover:bg-slate-800 cursor-pointer flex justify-between items-center text-slate-200" data-idx="${idx}">
-                    <span>${f.__profile.names[currentLang]}</span>
-                    <span class="text-[10px] text-emerald-400">${f.__profile.aqi ? `AQI: ${f.__profile.aqi}` : (currentLang === 'uz' ? 'Ma’lumot yo‘q' : currentLang === 'ru' ? 'Нет данных' : 'No data')}</span>
-                </div>`
-            ).join('');
-            searchResults.classList.remove('hidden');
-
-            searchResults.querySelectorAll('[data-idx]').forEach(el => {
-                el.onclick = () => {
-                    const chosen = matches[parseInt(el.getAttribute('data-idx'))];
-                    selectAndFocusCountry(chosen);
-                    searchResults.classList.add('hidden');
-                    searchInput.value = '';
-                };
-            });
+    function renderCountryPanel(feature) {
+      if (!feature) {
+        $("country-code").textContent = "EARTH";
+        $("country-name").textContent = tr("selectCountry");
+        $("country-region").textContent = tr("selectCountryHint");
+        ["population","co2","forest","pm","water","renewable"].forEach(key => {
+          $(`country-${key}`).textContent = "—";
+          $(`country-${key}-year`).textContent = "—";
         });
+        $("country-source-list").textContent = tr("countrySourceHint");
+        return;
+      }
+      const iso = isoCode(feature);
+      $("country-code").textContent = iso || "—";
+      $("country-name").textContent = countryName(feature);
+      $("country-region").textContent = feature.properties?.CONTINENT || "—";
+      const mapping = {
+        population:INDICATOR_CODES.population,co2:INDICATOR_CODES.co2,forest:INDICATOR_CODES.forest,
+        pm:INDICATOR_CODES.pm25,water:INDICATOR_CODES.water,renewable:INDICATOR_CODES.renewable
+      };
+      const sourceLines = [];
+      for (const [key, code] of Object.entries(mapping)) {
+        const item = valueFor(feature, code);
+        const isPopulation = key === "population";
+        const value = item ? (isPopulation ? fmt(item.value,0) : `${fmt(item.value)} ${indicatorMeta[code].unit}`) : tr("missing");
+        $(`country-${key}`).textContent = value;
+        $(`country-${key}-year`).textContent = item ? `${tr("year")}: ${item.year}` : tr("missing");
+        if (item) sourceLines.push(`<div class="data-row"><span>${escapeHTML(indicatorMeta[code].name[currentLang])}<br><span class="small">World Bank</span></span><strong>${escapeHTML(item.year)}</strong></div>`);
+      }
+      $("country-source-list").innerHTML = sourceLines.length ? sourceLines.join("") : escapeHTML(tr("missing"));
+    }
 
-        // Kuchaytirilgan Jonli AI Maslahatchi
-        const chatBox = document.getElementById('chat-box');
-        const chatForm = document.getElementById('chat-form');
-        const chatInput = document.getElementById('chat-input');
+    const searchInput = $("country-search");
+    searchInput.addEventListener("input", () => renderSearchResults(searchInput.value.trim()));
+    function renderSearchResults(query) {
+      const box = $("search-results");
+      if (!query) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      const q = query.toLocaleLowerCase();
+      const found = countries.filter(f => {
+        const p = f.properties || {};
+        return [p.ADMIN,p.NAME,p.NAME_EN,p.FORMAL_EN,p.NAME_LONG].filter(Boolean).some(name => String(name).toLocaleLowerCase().includes(q));
+      }).slice(0,10);
+      if (!found.length) {
+        box.innerHTML = `<div style="padding:10px;color:#94a3b8">${escapeHTML(tr("noMatches"))}</div>`;
+      } else {
+        box.innerHTML = found.map((f,i) => `<button type="button" data-search-index="${i}" style="display:block;width:100%;text-align:left;padding:10px;color:#e2e8f0;border-bottom:1px solid #233247">${escapeHTML(countryName(f))}</button>`).join("");
+        box.querySelectorAll("[data-search-index]").forEach(btn => btn.addEventListener("click", () => {
+          const chosen = found[Number(btn.dataset.searchIndex)];
+          selectedFeature = chosen;
+          renderCountryPanel(chosen);
+          if (globe) {
+            const coords = centroid(chosen);
+            globe.pointOfView({lat:coords.lat,lng:coords.lng,altitude:1.5},900);
+            globe.controls().autoRotate = false;
+          }
+          box.classList.add("hidden");
+          searchInput.value = "";
+        }));
+      }
+      box.classList.remove("hidden");
+    }
 
-        function addChatMessage(html, sender, id = null) {
-            const div = document.createElement('div');
-            if (id) div.id = id;
-            div.className = sender === 'user'
-                ? "bg-emerald-500/20 text-emerald-100 p-2.5 rounded-xl ml-6 border border-emerald-500/30"
-                : "bg-slate-800/90 text-slate-200 p-2.5 rounded-xl mr-3 leading-relaxed";
-            if (sender === 'user') {
-                div.textContent = html;
-            } else {
-                div.innerHTML = html;
-            }
-            chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
+    function centroid(feature) {
+      const coords = feature.geometry?.coordinates;
+      if (!coords) return {lat:0,lng:0};
+      let points = [];
+      if (feature.geometry.type === "Polygon") points = coords[0] || [];
+      else if (feature.geometry.type === "MultiPolygon") {
+        let largest = coords[0]?.[0] || [];
+        coords.forEach(poly => { if ((poly[0] || []).length > largest.length) largest = poly[0]; });
+        points = largest;
+      }
+      const valid = points.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+      if (!valid.length) return {lat:0,lng:0};
+      return {lat:valid.reduce((s,p)=>s+p[1],0)/valid.length,lng:valid.reduce((s,p)=>s+p[0],0)/valid.length};
+    }
 
-        function askQuickQuestion(type) {
-            const mapQ = {
-                uz: { problems: "Asosiy ekologik muammolar nimalar?", solutions: "Bu muammolarga qanday aniq yechimlar bor?", future: "2030-yilga borib ekologik vaziyat qanday o'zgarishi mumkin?" },
-                en: { problems: "What are the main ecological problems?", solutions: "What concrete solutions exist for these issues?", future: "What is the 2030 environmental forecast?" },
-                ru: { problems: "Каковы главные экологические проблемы?", solutions: "Какие есть конкретные решения этих проблем?", future: "Каков экологический прогноз на 2030 год?" }
-            };
-            chatInput.value = mapQ[currentLang][type];
-            chatForm.dispatchEvent(new Event('submit'));
-        }
+    function renderStatistics() {
+      const code = $("indicator-select").value;
+      const meta = indicatorMeta[code];
+      $("stats-indicator-description").textContent = meta ? meta.description[currentLang] : "";
+      if (!ecoData || !countries.length) return;
+      const rows = countries.map(feature => {
+        const item = valueFor(feature, code);
+        return item ? {name:countryName(feature),value:Number(item.value),year:item.year} : null;
+      }).filter(Boolean).sort((a,b)=>b.value-a.value);
+      const top = rows.slice(0,10);
+      const max = top.length ? Math.max(...top.map(r=>r.value)) : 0;
+      $("stats-chart").innerHTML = top.length ? top.map(row => {
+        const width = max > 0 ? Math.max(1,(row.value/max)*100) : 0;
+        return `<div class="bar-item"><span title="${escapeHTML(row.name)}">${escapeHTML(row.name)}</span><div class="bar-track"><div class="bar-fill" style="width:${width}%"></div></div><strong>${escapeHTML(fmt(row.value,2))}</strong></div>`;
+      }).join("") : `<p class="small">${escapeHTML(tr("noDataRows"))}</p>`;
+      $("stats-table-body").innerHTML = rows.slice(0,100).map(row =>
+        `<tr style="border-top:1px solid #233247"><td style="padding:10px">${escapeHTML(row.name)}</td><td style="padding:10px">${escapeHTML(fmt(row.value,2))} ${escapeHTML(meta.unit)}</td><td style="padding:10px">${escapeHTML(row.year)}</td><td style="padding:10px">World Bank</td></tr>`
+      ).join("") || `<tr><td colspan="4" class="small" style="padding:10px">${escapeHTML(tr("noDataRows"))}</td></tr>`;
+    }
+    $("indicator-select").addEventListener("change", renderStatistics);
 
-        chatForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const query = chatInput.value.trim();
-            if (!query) return;
+    function populateAICountries() {
+      const select = $("ai-country");
+      const current = select.value;
+      const options = countries.map(f => ({iso:isoCode(f),name:countryName(f)})).filter(x=>x.iso).sort((a,b)=>a.name.localeCompare(b.name));
+      select.innerHTML = `<option value="">—</option>` + options.map(o=>`<option value="${escapeHTML(o.iso)}">${escapeHTML(o.name)}</option>`).join("");
+      if (options.some(o=>o.iso===current)) select.value = current;
+    }
 
-            addChatMessage(query, 'user');
-            chatInput.value = '';
+    function addChatMessage(text, role) {
+      const node = document.createElement("div");
+      node.className = `chat-msg ${role}`;
+      node.textContent = text;
+      $("ai-chat").appendChild(node);
+      $("ai-chat").scrollTop = $("ai-chat").scrollHeight;
+    }
 
-            const t = uiText[currentLang];
-            if (!selectedCountry) {
-                addChatMessage(t.selectFirst, 'bot');
-                return;
-            }
+    document.querySelectorAll(".ai-prompt").forEach(btn => btn.addEventListener("click", () => {
+      $("ai-input").value = btn.dataset.prompt;
+      $("ai-input").focus();
+    }));
 
-            const loadId = 'ai-load-' + Date.now();
-            addChatMessage(`<span class="animate-pulse text-emerald-400">⏳ ${t.thinking}</span>`, 'bot', loadId);
-
-            const cName = selectedCountry.names[currentLang];
-            const langName = currentLang === 'uz' ? 'Uzbek' : (currentLang === 'ru' ? 'Russian' : 'English');
-            const systemPrompt = `You are EkoMuammo AI, an expert environmental analyst. The user selected ${cName} (${selectedCountry.region[currentLang]}). Data: AQI=${selectedCountry.aqi}, CO2=${selectedCountry.co2}/capita, Forest=${selectedCountry.forest}, Water Stress=${selectedCountry.water}. Key issues: ${selectedCountry.problems[currentLang].join('; ')}. Answer the user's question specifically about ${cName} in ${langName} language. Be concise (3-5 sentences), factual, and helpful.`;
-
-            try {
-                const url = `https://text.pollinations.ai/${encodeURIComponent(query)}?system=${encodeURIComponent(systemPrompt)}&model=openai`;
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('Network error');
-                const replyText = await res.text();
-                // Tashqi AI javobi HTML sifatida emas, oddiy matn sifatida chiqariladi.
-                document.getElementById(loadId).textContent = replyText;
-            } catch (err) {
-                const probs = selectedCountry.problems[currentLang].join(' ');
-                const fallback = currentLang === 'uz'
-                    ? `<b>${cName}</b> bo‘yicha tahlil: ${probs} Tavsiya: qayta tiklanuvchi energiya ulushini oshirish va suv tejovchi texnologiyalarni joriy etish zarur.`
-                    : currentLang === 'en'
-                    ? `Analysis for <b>${cName}</b>: ${probs} Recommendation: expand renewable energy and implement water-saving technologies.`
-                    : `Анализ по стране <b>${cName}</b>: ${probs} Рекомендация: развитие зелёной энергетики и водосберегающих технологий.`;
-                document.getElementById(loadId).innerHTML = fallback;
-            }
-            chatBox.scrollTop = chatBox.scrollHeight;
-        });
-
-        setLanguage('uz');
-        loadWorldBankData();
-
-        // ===== EkoMuammo sahifalar navigatsiyasi =====
-
-function showEcoSection(sectionName) {
-    // Sahifalarni almashtirish
-    document.querySelectorAll('.eco-page').forEach(page => {
-        page.classList.toggle(
-            'active',
-            page.id === 'page-' + sectionName
-        );
+    $("ai-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const question = $("ai-input").value.trim();
+      if (!question) return;
+      $("ai-input").value = "";
+      addChatMessage(question,"user");
+      $("ai-status").textContent = tr("aiThinking");
+      const iso = $("ai-country").value;
+      let context = "No country selected.";
+      if (iso && ecoData?.countries?.[iso]) {
+        const values = ecoData.countries[iso];
+        const country = countries.find(f=>isoCode(f)===iso);
+        const entries = Object.entries(values).map(([code,item]) => `${indicatorMeta[code]?.name[currentLang] || code}: ${item.value} ${indicatorMeta[code]?.unit || ""} (year ${item.year})`);
+        context = `Country: ${country ? countryName(country) : iso}. Official available indicators: ${entries.join("; ") || "none"}. Missing values must not be guessed.`;
+      }
+      const system = `You are an educational environmental information assistant. Answer in ${currentLang==="uz"?"Uzbek":currentLang==="ru"?"Russian":"English"}. Be concise, distinguish facts from general explanation, never invent country statistics, and say when information is uncertain. ${context}`;
+      try {
+        const endpoint = `https://text.pollinations.ai/${encodeURIComponent(question)}?system=${encodeURIComponent(system)}&model=openai`;
+        const response = await fetch(endpoint, {signal:AbortSignal.timeout(35000)});
+        if (!response.ok) throw new Error(`AI HTTP ${response.status}`);
+        const answer = (await response.text()).trim();
+        addChatMessage(answer || tr("aiError"),"bot");
+        $("ai-status").textContent = tr("aiDisclaimer");
+      } catch (error) {
+        console.error("AI request error:",error);
+        addChatMessage(tr("aiError"),"bot");
+        $("ai-status").textContent = "";
+      }
     });
 
-    // Menyu tugmalarining faol holati
-    document.querySelectorAll('.eco-nav-button').forEach(button => {
-        button.classList.toggle(
-            'active',
-            button.dataset.section === sectionName
-        );
-    });
+    async function startApp() {
+      initGlobe();
+      await Promise.allSettled([loadGeoJSON(),loadEcoData()]);
+      if (countries.length && globe) globe.polygonsData(countries);
+      renderStatistics();
+      renderCountryPanel(selectedFeature);
+    }
 
-    // Eski 3D xarita elementlari
-    const mapElements = [
-        document.getElementById('globeViz'),
-        document.querySelector('.fixed.top-4.left-4'),
-        document.querySelector('.fixed.bottom-4.left-4'),
-        document.getElementById('info-panel')
-    ].filter(Boolean);
-
-    const isMap = sectionName === 'map';
-
-    mapElements.forEach(element => {
-        element.style.display = isMap ? '' : 'none';
-    });
-
-    document.getElementById('eco-pages').style.display =
-        isMap ? 'none' : 'block';
-
-    // Mobil menyuni yopish
-    document.getElementById('eco-sidebar').classList.remove('open');
-}
-
-// Menyu tugmalarini ishga tushirish
-document.querySelectorAll('.eco-nav-button').forEach(button => {
-    button.addEventListener('click', () => {
-        showEcoSection(button.dataset.section);
-    });
-});
-
-// Dastlab bosh sahifani ochish
-showEcoSection('home');
-        
-    </script>
-    <!-- EkoMuammo branch deploy testi -->
+    setLanguage("uz");
+    startApp();
+  </script>
 </body>
 </html>
