@@ -12,147 +12,363 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-    * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-    }
 
-    html, body {
-        font-family: 'Inter', sans-serif;
-        background-color: #030712;
-        color: #f8fafc;
-        width: 100%;
-        height: 100%;
-        min-height: 100%;
-        overflow: hidden;
-    }
-
-    #globeViz {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 1;
-    }
-
-    .glass-panel {
-        background: rgba(10, 15, 30, 0.82);
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        max-width: 100%;
-        min-width: 0;
-    }
-
-    ::-webkit-scrollbar {
-        width: 5px;
-    }
-
-    ::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background: #334155;
-        border-radius: 3px;
-    }
-
-    .lang-btn.active {
-        background-color: #10b981;
-        color: #020617;
-        font-weight: 700;
-    }
-
-    /* Uzun raqamlar va matnlar */
-    #stat-aqi,
-    #stat-co2,
-    #stat-forest,
-    #stat-water {
-        min-width: 0;
-        max-width: 100%;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-    }
-
-    /* Telefon va planshet */
-    @media (max-width: 768px) {
-        html, body {
-            overflow-x: hidden;
-            overflow-y: auto;
-            min-height: 100%;
-        }
-
-        #globeViz {
-            height: 100%;
-        }
-
-        .glass-panel {
-            max-width: calc(100vw - 20px);
-        }
-    }
-
-    /* Kichik telefonlar */
-    @media (max-width: 480px) {
-        body {
-            font-size: 14px;
-        }
-
-        .glass-panel {
-            border-radius: 12px;
-        }
-    }
     
-/* ===== EkoMuammo yangi menyu dizayni ===== */
+/* =========================================
+   EKOMUAMMO — ASOSIY DIZAYN
+========================================= */
 
 :root {
     --eco-green: #10b981;
     --eco-dark: #030712;
-    --eco-panel: rgba(10, 15, 30, 0.94);
+    --eco-panel: rgba(10, 15, 30, 0.88);
 }
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--eco-dark);
+    color: #f8fafc;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    overflow: hidden;
+}
+
+#globeViz {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* Umumiy shaffof panellar */
+
+.glass-panel {
+    background: rgba(10, 15, 30, 0.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.1);
+    max-width: 100%;
+    min-width: 0;
+}
+
+::-webkit-scrollbar {
+    width: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 3px;
+}
+
+.lang-btn.active {
+    background-color: #10b981;
+    color: #020617;
+    font-weight: 700;
+}
+
+#stat-aqi,
+#stat-co2,
+#stat-forest,
+#stat-water {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* =========================================
+   CHAP TOMON MENYU
+========================================= */
 
 #eco-sidebar {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
-    width: 260px;
+    width: 76px;
     z-index: 30;
-    padding: 24px 16px;
-    background: var(--eco-panel);
-    border-right: 1px solid rgba(255,255,255,.1);
-    backdrop-filter: blur(20px);
+
+    padding: 24px 10px;
+
     display: flex;
     flex-direction: column;
     gap: 24px;
+
+    overflow: hidden;
+
+    background: rgba(5, 10, 25, 0.86);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    border-right: 1px solid rgba(255,255,255,.09);
+
+    transition: width .28s ease, padding .28s ease;
 }
 
-.eco-nav-button {
-    width: 100%;
+/* Menyu kengayishi */
+
+#eco-sidebar:hover {
+    width: 260px;
+    padding: 24px 16px;
+}
+
+/* Logotip */
+
+.eco-brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 14px;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    background: transparent;
+    height: 40px;
+    min-height: 40px;
+    white-space: nowrap;
+}
+
+.eco-brand-icon {
+    width: 44px;
+    min-width: 44px;
+    text-align: center;
+    font-size: 24px;
+    display: block;
+}
+
+.eco-brand-name {
+    font-size: 20px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+#eco-sidebar:hover .eco-brand-name {
+    opacity: 1;
+}
+
+/* Menyu tugmalari uchun ranglar */
+
+#eco-sidebar nav {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#eco-sidebar .eco-nav-button:nth-child(1) {
+    --menu-color: #f5a623;
+}
+
+#eco-sidebar .eco-nav-button:nth-child(2) {
+    --menu-color: #10d9a0;
+}
+
+#eco-sidebar .eco-nav-button:nth-child(3) {
+    --menu-color: #38bdf8;
+}
+
+#eco-sidebar .eco-nav-button:nth-child(4) {
+    --menu-color: #ff914d;
+}
+
+#eco-sidebar .eco-nav-button:nth-child(5) {
+    --menu-color: #a78bfa;
+}
+
+#eco-sidebar .eco-nav-button:nth-child(6) {
+    --menu-color: #f472b6;
+}
+
+#eco-sidebar .eco-nav-button:nth-child(7) {
+    --menu-color: #60a5fa;
+}
+
+/* Har bir menyuning ramkasi */
+
+#eco-sidebar .eco-nav-button {
+    width: 100%;
+    height: 50px;
+    min-height: 50px;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+
+    padding: 8px 12px;
+
+    border: 1px solid color-mix(
+        in srgb,
+        var(--menu-color) 65%,
+        transparent
+    );
+
+    border-radius: 14px;
+
+    background: transparent !important;
     color: #cbd5e1;
+
     text-align: left;
     font-size: 13px;
+    white-space: nowrap;
     cursor: pointer;
-    transition: .2s ease;
+
+    box-shadow: 0 0 8px color-mix(
+        in srgb,
+        var(--menu-color) 15%,
+        transparent
+    );
+
+    transition: background .25s ease, box-shadow .25s ease;
 }
 
-.eco-nav-button:hover {
-    background: rgba(16,185,129,.1);
+/* Belgilar — doim ko'rinadi */
+
+#eco-sidebar .eco-nav-icon {
+    width: 28px;
+    min-width: 28px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    visibility: visible;
+    opacity: 1;
+
+    font-size: 20px;
+    line-height: 1;
+
+    filter: drop-shadow(0 0 5px var(--menu-color));
+
+    transition: transform .25s ease;
+}
+
+/* Yig'ilgan menyu */
+
+#eco-sidebar:not(:hover) .eco-nav-button {
+    width: 56px;
+    height: 50px;
+    padding: 8px 0;
+    margin: 0 auto;
+    justify-content: center;
+}
+
+/* Menyu nomlari */
+
+#eco-sidebar .eco-nav-label {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s ease;
+}
+
+#eco-sidebar:hover .eco-nav-label {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Kursor olib borilganda */
+
+#eco-sidebar .eco-nav-button:hover {
+    background: color-mix(
+        in srgb,
+        var(--menu-color) 10%,
+        transparent
+    ) !important;
+
     color: white;
+    border-color: var(--menu-color);
 }
 
-.eco-nav-button.active {
-    background: rgba(16,185,129,.16);
-    border-color: rgba(16,185,129,.3);
-    color: #34d399;
+#eco-sidebar .eco-nav-button:hover .eco-nav-icon {
+    transform: scale(1.13);
 }
+
+/* Tanlangan menyu */
+
+#eco-sidebar .eco-nav-button.active {
+    background: color-mix(
+        in srgb,
+        var(--menu-color) 10%,
+        transparent
+    ) !important;
+
+    color: white;
+
+    animation: ecoAccentPulse 1.8s ease-in-out infinite;
+}
+
+/* Rang almashishi — tanlangan menyuning o'z rangida */
+
+@keyframes ecoAccentPulse {
+    0%, 100% {
+        border-color: color-mix(
+            in srgb,
+            var(--menu-color) 50%,
+            white
+        );
+
+        box-shadow: 0 0 7px color-mix(
+            in srgb,
+            var(--menu-color) 25%,
+            transparent
+        );
+    }
+
+    50% {
+        border-color: var(--menu-color);
+
+        box-shadow:
+            0 0 8px var(--menu-color),
+            0 0 20px color-mix(
+                in srgb,
+                var(--menu-color) 55%,
+                transparent
+            );
+    }
+}
+
+/* Pastki yozuv */
+
+.eco-footer {
+    margin-top: auto;
+    white-space: nowrap;
+    opacity: 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+#eco-sidebar:hover .eco-footer {
+    opacity: 1;
+}
+
+/* =========================================
+   XARITA PANELLARINING JOYLASHUVI
+========================================= */
+
+.fixed.top-4.left-4,
+.fixed.bottom-4.left-4 {
+    left: 92px;
+    transition: left .28s ease;
+}
+
+body:has(#eco-sidebar:hover) .fixed.top-4.left-4,
+body:has(#eco-sidebar:hover) .fixed.bottom-4.left-4 {
+    left: 276px;
+}
+
+/* =========================================
+   MOBIL MENYU
+========================================= */
 
 #eco-menu-toggle {
     display: none;
@@ -167,6 +383,10 @@
     color: white;
     cursor: pointer;
 }
+
+/* =========================================
+   YANGI SAHIFALAR
+========================================= */
 
 #eco-main-content {
     margin-left: 260px;
@@ -185,30 +405,6 @@
 .eco-section.active {
     display: block;
 }
-
-@media (max-width: 768px) {
-    #eco-sidebar {
-        transform: translateX(-100%);
-        transition: transform .25s ease;
-    }
-
-    #eco-sidebar.open {
-        transform: translateX(0);
-    }
-
-    #eco-menu-toggle {
-        display: block;
-    }
-
-    #eco-main-content {
-        margin-left: 0;
-    }
-
-    .eco-section {
-        padding: 70px 16px 24px;
-    }
-}
-/* ===== Yangi sahifalar dizayni ===== */
 
 #eco-pages {
     position: relative;
@@ -240,254 +436,89 @@
     font-size: 14px;
 }
 
+/* =========================================
+   TELEFON VA PLANSHET
+========================================= */
+
 @media (max-width: 768px) {
-    #eco-pages {
-        margin-left: 0;
-        padding: 80px 16px 24px;
+    html, body {
+        overflow-x: hidden;
+        overflow-y: auto;
+        min-height: 100%;
     }
-}
 
-    
-/* ===== YANGI IXCHAM MENYU ===== */
+    #globeViz {
+        height: 100%;
+    }
 
-#eco-sidebar {
-    width: 76px;
-    padding: 24px 10px;
-    overflow: hidden;
-    transition: width .25s ease;
-    gap: 24px;
-}
+    .glass-panel {
+        max-width: calc(100vw - 20px);
+    }
 
-#eco-sidebar:hover {
-    width: 260px;
-    padding: 24px 16px;
-}
-
-.eco-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: 40px;
-    white-space: nowrap;
-}
-
-.eco-brand-icon {
-    min-width: 44px;
-    text-align: center;
-    font-size: 24px;
-}
-
-.eco-brand-name {
-    font-size: 20px;
-    font-weight: 700;
-    opacity: 0;
-    transition: opacity .2s ease;
-}
-
-#eco-sidebar:hover .eco-brand-name {
-    opacity: 1;
-}
-
-.eco-nav-button {
-    height: 46px;
-    min-width: 0;
-    padding: 10px 12px;
-    white-space: nowrap;
-    overflow: hidden;
-}
-
-.eco-nav-icon {
-    min-width: 28px;
-    text-align: center;
-    font-size: 17px;
-}
-
-.eco-nav-label {
-    opacity: 0;
-    transition: opacity .2s ease;
-}
-
-#eco-sidebar:hover .eco-nav-label {
-    opacity: 1;
-}
-
-.eco-footer {
-    white-space: nowrap;
-    opacity: 0;
-    font-size: 12px;
-    color: #64748b;
-}
-
-#eco-sidebar:hover .eco-footer {
-    opacity: 1;
-}
-
-/* Eski xarita panellarini menyudan uzoqlashtirish */
-
-.fixed.top-4.left-4,
-.fixed.bottom-4.left-4 {
-    left: 92px;
-    transition: left .25s ease;
-}
-
-body:has(#eco-sidebar:hover) .fixed.top-4.left-4,
-body:has(#eco-sidebar:hover) .fixed.bottom-4.left-4 {
-    left: 276px;
-}
-
-/* Telefon va planshetlar */
-
-@media (max-width: 768px) {
     #eco-sidebar {
         width: 260px;
         padding: 24px 16px;
         transform: translateX(-100%);
+        transition: transform .28s ease;
     }
 
     #eco-sidebar:hover {
         width: 260px;
+        padding: 24px 16px;
     }
 
     #eco-sidebar.open {
         transform: translateX(0);
     }
 
-    .eco-brand-name,
-    .eco-nav-label,
-    .eco-footer {
+    #eco-menu-toggle {
+        display: block;
+    }
+
+    #eco-sidebar .eco-brand-name,
+    #eco-sidebar .eco-nav-label,
+    #eco-sidebar .eco-footer {
         opacity: 1;
+        visibility: visible;
+    }
+
+    #eco-sidebar .eco-nav-button {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 8px 12px;
+    }
+
+    #eco-sidebar .eco-nav-icon {
+        min-width: 28px;
     }
 
     .fixed.top-4.left-4,
     .fixed.bottom-4.left-4 {
         left: 16px;
     }
-}
 
-    
-/* Tanlangan menyu uchun Google AI uslubidagi rang animatsiyasi */
+    #eco-main-content,
+    #eco-pages {
+        margin-left: 0;
+    }
 
-.eco-nav-button.active {
-    animation: ecoRainbow 1.8s linear infinite;
-}
+    .eco-section {
+        padding: 70px 16px 24px;
+    }
 
-@keyframes ecoRainbow {
-    0% {
-        border-color: #4285f4;
-        box-shadow: 0 0 12px #4285f455;
-    }
-    25% {
-        border-color: #a142f4;
-        box-shadow: 0 0 12px #a142f455;
-    }
-    50% {
-        border-color: #ea4335;
-        box-shadow: 0 0 12px #ea433555;
-    }
-    75% {
-        border-color: #34a853;
-        box-shadow: 0 0 12px #34a85355;
-    }
-    100% {
-        border-color: #4285f4;
-        box-shadow: 0 0 12px #4285f455;
+    #eco-pages {
+        padding: 80px 16px 24px;
     }
 }
 
-    
-/* ===== EkoMuammo: yakuniy rangli menyu ===== */
-
-/* Har bir menyuning o'z rangi */
-.eco-nav-button:nth-child(1) { --menu-color: #f5a623; }
-.eco-nav-button:nth-child(2) { --menu-color: #10d9a0; }
-.eco-nav-button:nth-child(3) { --menu-color: #38bdf8; }
-.eco-nav-button:nth-child(4) { --menu-color: #ff914d; }
-.eco-nav-button:nth-child(5) { --menu-color: #a78bfa; }
-.eco-nav-button:nth-child(6) { --menu-color: #f472b6; }
-.eco-nav-button:nth-child(7) { --menu-color: #60a5fa; }
-
-/* Har bir menyu alohida ramkada */
-#eco-sidebar .eco-nav-button {
-    width: 100%;
-    height: 50px;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 0;
-    border: 1px solid color-mix(in srgb, var(--menu-color) 65%, transparent);
-    border-radius: 14px;
-    background: transparent !important;
-    color: #cbd5e1;
-    box-shadow: 0 0 8px color-mix(in srgb, var(--menu-color) 15%, transparent);
-    transition: all .25s ease;
-}
-
-/* Belgilar */
-#eco-sidebar .eco-nav-icon {
-    min-width: 28px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9px;
-    color: var(--menu-color);
-    filter: drop-shadow(0 0 5px var(--menu-color));
-}
-
-/* Yig'ilgan holatda */
-#eco-sidebar:not(:hover) .eco-nav-button {
-    width: 56px;
-    height: 50px;
-    margin: 0 auto;
-}
-
-/* Menyu kengayganda */
-#eco-sidebar:hover .eco-nav-button {
-    justify-content: flex-start;
-    height: 46px;
-    padding: 10px 12px;
-    border-radius: 14px;
-}
-
-/* Nomlar */
-#eco-sidebar .eco-nav-label {
-    opacity: 0;
-    transition: opacity .2s ease;
-}
-
-#eco-sidebar:hover .eco-nav-label {
-    opacity: 1;
-}
-
-/* Kursor olib borilganda */
-#eco-sidebar .eco-nav-button:hover {
-    background: color-mix(in srgb, var(--menu-color) 10%, transparent) !important;
-    border-color: var(--menu-color);
-    color: white;
-}
-
-/* Tanlangan menyu */
-#eco-sidebar .eco-nav-button.active {
-    background: color-mix(in srgb, var(--menu-color) 12%, transparent) !important;
-    color: white;
-    animation: ecoAccentPulse 2s ease-in-out infinite;
-}
-
-@keyframes ecoAccentPulse {
-    0%, 100% {
-        border-color: color-mix(in srgb, var(--menu-color) 55%, white);
-        box-shadow: 0 0 7px color-mix(in srgb, var(--menu-color) 25%, transparent);
+@media (max-width: 480px) {
+    body {
+        font-size: 14px;
     }
-    50% {
-        border-color: var(--menu-color);
-        box-shadow: 0 0 17px color-mix(in srgb, var(--menu-color) 65%, transparent);
-    }
-}
 
-/* Belgilar harakati */
-#eco-sidebar .eco-nav-button:hover .eco-nav-icon {
-    transform: scale(1.12);
+    .glass-panel {
+        border-radius: 12px;
+    }
 }
 
     
