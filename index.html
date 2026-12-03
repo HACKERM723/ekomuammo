@@ -246,6 +246,124 @@
         padding: 80px 16px 24px;
     }
 }
+
+    
+/* ===== YANGI IXCHAM MENYU ===== */
+
+#eco-sidebar {
+    width: 76px;
+    padding: 24px 10px;
+    overflow: hidden;
+    transition: width .25s ease;
+    gap: 24px;
+}
+
+#eco-sidebar:hover {
+    width: 260px;
+    padding: 24px 16px;
+}
+
+.eco-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+    white-space: nowrap;
+}
+
+.eco-brand-icon {
+    min-width: 44px;
+    text-align: center;
+    font-size: 24px;
+}
+
+.eco-brand-name {
+    font-size: 20px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+#eco-sidebar:hover .eco-brand-name {
+    opacity: 1;
+}
+
+.eco-nav-button {
+    height: 46px;
+    min-width: 0;
+    padding: 10px 12px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.eco-nav-icon {
+    min-width: 28px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.eco-nav-label {
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+#eco-sidebar:hover .eco-nav-label {
+    opacity: 1;
+}
+
+.eco-footer {
+    white-space: nowrap;
+    opacity: 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+#eco-sidebar:hover .eco-footer {
+    opacity: 1;
+}
+
+/* Eski xarita panellarini menyudan uzoqlashtirish */
+
+.fixed.top-4.left-4,
+.fixed.bottom-4.left-4 {
+    left: 92px;
+    transition: left .25s ease;
+}
+
+body:has(#eco-sidebar:hover) .fixed.top-4.left-4,
+body:has(#eco-sidebar:hover) .fixed.bottom-4.left-4 {
+    left: 276px;
+}
+
+/* Telefon va planshetlar */
+
+@media (max-width: 768px) {
+    #eco-sidebar {
+        width: 260px;
+        padding: 24px 16px;
+        transform: translateX(-100%);
+    }
+
+    #eco-sidebar:hover {
+        width: 260px;
+    }
+
+    #eco-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .eco-brand-name,
+    .eco-nav-label,
+    .eco-footer {
+        opacity: 1;
+    }
+
+    .fixed.top-4.left-4,
+    .fixed.bottom-4.left-4 {
+        left: 16px;
+    }
+}
+
     
 </style>
 
@@ -257,28 +375,53 @@
     ☰ Menyu
 </button>
 
+
 <aside id="eco-sidebar">
-    <div>
-        <h2 class="text-xl font-bold text-white">
-            Eko<span class="text-emerald-400">Muammo</span>
-        </h2>
-        <p class="text-xs text-slate-400 mt-1">Ekologik platforma</p>
+    <div class="eco-brand">
+        <span class="eco-brand-icon">🌍</span>
+        <span class="eco-brand-name">EkoMuammo</span>
     </div>
 
     <nav class="flex flex-col gap-2">
-        <button class="eco-nav-button active" data-section="home">🏠 Bosh sahifa</button>
-        <button class="eco-nav-button" data-section="map">🌍 Ekologik xarita</button>
-        <button class="eco-nav-button" data-section="statistics">📊 Ekologik statistika</button>
-        <button class="eco-nav-button" data-section="problems">⚠️ Ekologik muammolar</button>
-        <button class="eco-nav-button" data-section="news">📰 Ekologik yangiliklar</button>
-        <button class="eco-nav-button" data-section="ai">🤖 AI maslahatchi</button>
-        <button class="eco-nav-button" data-section="about">ℹ️ Sayt haqida</button>
+        <button class="eco-nav-button active" data-section="home">
+            <span class="eco-nav-icon">🏠</span>
+            <span class="eco-nav-label">Bosh sahifa</span>
+        </button>
+
+        <button class="eco-nav-button" data-section="map">
+            <span class="eco-nav-icon">🌍</span>
+            <span class="eco-nav-label">Ekologik xarita</span>
+        </button>
+
+        <button class="eco-nav-button" data-section="statistics">
+            <span class="eco-nav-icon">📊</span>
+            <span class="eco-nav-label">Ekologik statistika</span>
+        </button>
+
+        <button class="eco-nav-button" data-section="problems">
+            <span class="eco-nav-icon">⚠️</span>
+            <span class="eco-nav-label">Ekologik muammolar</span>
+        </button>
+
+        <button class="eco-nav-button" data-section="news">
+            <span class="eco-nav-icon">📰</span>
+            <span class="eco-nav-label">Ekologik yangiliklar</span>
+        </button>
+
+        <button class="eco-nav-button" data-section="ai">
+            <span class="eco-nav-icon">🤖</span>
+            <span class="eco-nav-label">AI maslahatchi</span>
+        </button>
+
+        <button class="eco-nav-button" data-section="about">
+            <span class="eco-nav-icon">ℹ️</span>
+            <span class="eco-nav-label">Sayt haqida</span>
+        </button>
     </nav>
 
-    <div class="mt-auto text-xs text-slate-500">
-        EkoMuammo © 2026
-    </div>
+    <div class="eco-footer">EkoMuammo © 2026</div>
 </aside>
+
 
 <!-- Yangi sahifalar -->
 <main id="eco-pages">
