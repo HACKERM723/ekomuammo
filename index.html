@@ -520,6 +520,34 @@ body:has(#eco-sidebar:hover) .fixed.bottom-4.left-4 {
         border-radius: 12px;
     }
 }
+    
+
+/* Yig'ilgan menyuda emblemani ramka markaziga joylash */
+#eco-sidebar:not(:hover) .eco-nav-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#eco-sidebar:not(:hover) .eco-nav-button .eco-nav-icon {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 28px;
+    min-width: 28px;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    visibility: visible;
+}
+
+#eco-sidebar:not(:hover) .eco-nav-button:hover .eco-nav-icon {
+    transform: translate(-50%, -50%) scale(1.13);
+}
 
     
 </style>
