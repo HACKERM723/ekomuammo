@@ -395,6 +395,102 @@ body:has(#eco-sidebar:hover) .fixed.bottom-4.left-4 {
 }
 
     
+/* ===== EkoMuammo: yakuniy rangli menyu ===== */
+
+/* Har bir menyuning o'z rangi */
+.eco-nav-button:nth-child(1) { --menu-color: #f5a623; }
+.eco-nav-button:nth-child(2) { --menu-color: #10d9a0; }
+.eco-nav-button:nth-child(3) { --menu-color: #38bdf8; }
+.eco-nav-button:nth-child(4) { --menu-color: #ff914d; }
+.eco-nav-button:nth-child(5) { --menu-color: #a78bfa; }
+.eco-nav-button:nth-child(6) { --menu-color: #f472b6; }
+.eco-nav-button:nth-child(7) { --menu-color: #60a5fa; }
+
+/* Har bir menyu alohida ramkada */
+#eco-sidebar .eco-nav-button {
+    width: 100%;
+    height: 50px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;
+    border: 1px solid color-mix(in srgb, var(--menu-color) 65%, transparent);
+    border-radius: 14px;
+    background: transparent !important;
+    color: #cbd5e1;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--menu-color) 15%, transparent);
+    transition: all .25s ease;
+}
+
+/* Belgilar */
+#eco-sidebar .eco-nav-icon {
+    min-width: 28px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    color: var(--menu-color);
+    filter: drop-shadow(0 0 5px var(--menu-color));
+}
+
+/* Yig'ilgan holatda */
+#eco-sidebar:not(:hover) .eco-nav-button {
+    width: 56px;
+    height: 50px;
+    margin: 0 auto;
+}
+
+/* Menyu kengayganda */
+#eco-sidebar:hover .eco-nav-button {
+    justify-content: flex-start;
+    height: 46px;
+    padding: 10px 12px;
+    border-radius: 14px;
+}
+
+/* Nomlar */
+#eco-sidebar .eco-nav-label {
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+#eco-sidebar:hover .eco-nav-label {
+    opacity: 1;
+}
+
+/* Kursor olib borilganda */
+#eco-sidebar .eco-nav-button:hover {
+    background: color-mix(in srgb, var(--menu-color) 10%, transparent) !important;
+    border-color: var(--menu-color);
+    color: white;
+}
+
+/* Tanlangan menyu */
+#eco-sidebar .eco-nav-button.active {
+    background: color-mix(in srgb, var(--menu-color) 12%, transparent) !important;
+    color: white;
+    animation: ecoAccentPulse 2s ease-in-out infinite;
+}
+
+@keyframes ecoAccentPulse {
+    0%, 100% {
+        border-color: color-mix(in srgb, var(--menu-color) 55%, white);
+        box-shadow: 0 0 7px color-mix(in srgb, var(--menu-color) 25%, transparent);
+    }
+    50% {
+        border-color: var(--menu-color);
+        box-shadow: 0 0 17px color-mix(in srgb, var(--menu-color) 65%, transparent);
+    }
+}
+
+/* Belgilar harakati */
+#eco-sidebar .eco-nav-button:hover .eco-nav-icon {
+    transform: scale(1.12);
+}
+
+    
 </style>
 
 </head>
