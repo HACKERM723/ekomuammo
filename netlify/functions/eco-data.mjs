@@ -5,26 +5,63 @@ const indicators = [
   "AG.LND.FRST.ZS"
 ];
 
+async function fetchAllRecords(indicator) {
+  const baseUrl =
+    `https://api.worldbank.org/v2/country/all/indicator/${indicator}`;
+
+  const perPage = 20000;
+
+  async function fetchPage(page) {
+    const url =
+      `${baseUrl}?format=json&per_page=${perPage}&page=${page}`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`World Bank error: ${indicator}, page ${page}`);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data) || !data[0]) {
+      throw new Error(`Invalid World Bank response: ${indicator}`);
+    }
+
+    return data;
+  }
+
+  const firstPage = await fetchPage(1);
+  const totalPages = Number(firstPage[0].pages) || 1;
+
+  const records = Array.isArray(firstPage[1])
+    ? [...firstPage[1]]
+    : [];
+
+  if (totalPages > 1) {
+    const remainingPages = await Promise.all(
+      Array.from(
+        { length: totalPages - 1 },
+        (_, index) => fetchPage(index + 2)
+      )
+    );
+
+    for (const pageData of remainingPages) {
+      if (Array.isArray(pageData[1])) {
+        records.push(...pageData[1]);
+      }
+    }
+  }
+
+  return records;
+}
+
 export default async () => {
   try {
     const results = await Promise.all(
-      indicators.map(async (indicator) => {
-        const url =
-          `https://api.worldbank.org/v2/country/all/indicator/${indicator}?format=json&per_page=20000`;
-
-        const response = await fetch(url);
-
-        if (!response.ok) {
-          throw new Error(`World Bank error: ${indicator}`);
-        }
-
-        const data = await response.json();
-
-        return {
-          indicator,
-          records: data[1] || []
-        };
-      })
+      indicators.map(async (indicator) => ({
+        indicator,
+        records: await fetchAllRecords(indicator)
+      }))
     );
 
     const countries = {};
@@ -76,6 +113,8 @@ export default async () => {
     );
 
   } catch (error) {
+    console.error("Eco data error:", error);
+
     return new Response(
       JSON.stringify({
         success: false,
@@ -84,7 +123,9 @@ export default async () => {
       {
         status: 500,
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "no-store"
         }
       }
     );
