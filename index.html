@@ -365,6 +365,36 @@ body:has(#eco-sidebar:hover) .fixed.bottom-4.left-4 {
 }
 
     
+/* Tanlangan menyu uchun Google AI uslubidagi rang animatsiyasi */
+
+.eco-nav-button.active {
+    animation: ecoRainbow 1.8s linear infinite;
+}
+
+@keyframes ecoRainbow {
+    0% {
+        border-color: #4285f4;
+        box-shadow: 0 0 12px #4285f455;
+    }
+    25% {
+        border-color: #a142f4;
+        box-shadow: 0 0 12px #a142f455;
+    }
+    50% {
+        border-color: #ea4335;
+        box-shadow: 0 0 12px #ea433555;
+    }
+    75% {
+        border-color: #34a853;
+        box-shadow: 0 0 12px #34a85355;
+    }
+    100% {
+        border-color: #4285f4;
+        box-shadow: 0 0 12px #4285f455;
+    }
+}
+
+    
 </style>
 
 </head>
