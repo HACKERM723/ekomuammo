@@ -1017,6 +1017,57 @@ function getCountryProfile(feature) {
 
         setLanguage('uz');
         loadWorldBankData();
+
+        // ===== EkoMuammo sahifalar navigatsiyasi =====
+
+function showEcoSection(sectionName) {
+    // Sahifalarni almashtirish
+    document.querySelectorAll('.eco-page').forEach(page => {
+        page.classList.toggle(
+            'active',
+            page.id === 'page-' + sectionName
+        );
+    });
+
+    // Menyu tugmalarining faol holati
+    document.querySelectorAll('.eco-nav-button').forEach(button => {
+        button.classList.toggle(
+            'active',
+            button.dataset.section === sectionName
+        );
+    });
+
+    // Eski 3D xarita elementlari
+    const mapElements = [
+        document.getElementById('globeViz'),
+        document.querySelector('.fixed.top-4.left-4'),
+        document.querySelector('.fixed.bottom-4.left-4'),
+        document.getElementById('info-panel')
+    ].filter(Boolean);
+
+    const isMap = sectionName === 'map';
+
+    mapElements.forEach(element => {
+        element.style.display = isMap ? '' : 'none';
+    });
+
+    document.getElementById('eco-pages').style.display =
+        isMap ? 'none' : 'block';
+
+    // Mobil menyuni yopish
+    document.getElementById('eco-sidebar').classList.remove('open');
+}
+
+// Menyu tugmalarini ishga tushirish
+document.querySelectorAll('.eco-nav-button').forEach(button => {
+    button.addEventListener('click', () => {
+        showEcoSection(button.dataset.section);
+    });
+});
+
+// Dastlab bosh sahifani ochish
+showEcoSection('home');
+        
     </script>
 </body>
 </html>
