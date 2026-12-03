@@ -102,11 +102,146 @@
             border-radius: 12px;
         }
     }
+    
+/* ===== EkoMuammo yangi menyu dizayni ===== */
+
+:root {
+    --eco-green: #10b981;
+    --eco-dark: #030712;
+    --eco-panel: rgba(10, 15, 30, 0.94);
+}
+
+#eco-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    z-index: 30;
+    padding: 24px 16px;
+    background: var(--eco-panel);
+    border-right: 1px solid rgba(255,255,255,.1);
+    backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.eco-nav-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: #cbd5e1;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.eco-nav-button:hover {
+    background: rgba(16,185,129,.1);
+    color: white;
+}
+
+.eco-nav-button.active {
+    background: rgba(16,185,129,.16);
+    border-color: rgba(16,185,129,.3);
+    color: #34d399;
+}
+
+#eco-menu-toggle {
+    display: none;
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 40;
+    padding: 10px 13px;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 10px;
+    background: #0f172a;
+    color: white;
+    cursor: pointer;
+}
+
+#eco-main-content {
+    margin-left: 260px;
+    min-height: 100vh;
+    position: relative;
+    z-index: 5;
+}
+
+.eco-section {
+    display: none;
+    min-height: 100vh;
+    padding: 32px;
+    color: white;
+}
+
+.eco-section.active {
+    display: block;
+}
+
+@media (max-width: 768px) {
+    #eco-sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+    }
+
+    #eco-sidebar.open {
+        transform: translateX(0);
+    }
+
+    #eco-menu-toggle {
+        display: block;
+    }
+
+    #eco-main-content {
+        margin-left: 0;
+    }
+
+    .eco-section {
+        padding: 70px 16px 24px;
+    }
+}
+
 </style>
 
 </head>
 <body>
 
+    <!-- EkoMuammo yangi yon menyusi -->
+<button id="eco-menu-toggle" onclick="document.getElementById('eco-sidebar').classList.toggle('open')">
+    ☰ Menyu
+</button>
+
+<aside id="eco-sidebar">
+    <div>
+        <h2 class="text-xl font-bold text-white">
+            Eko<span class="text-emerald-400">Muammo</span>
+        </h2>
+        <p class="text-xs text-slate-400 mt-1">Ekologik platforma</p>
+    </div>
+
+    <nav class="flex flex-col gap-2">
+        <button class="eco-nav-button active" data-section="home">🏠 Bosh sahifa</button>
+        <button class="eco-nav-button" data-section="map">🌍 Ekologik xarita</button>
+        <button class="eco-nav-button" data-section="statistics">📊 Ekologik statistika</button>
+        <button class="eco-nav-button" data-section="problems">⚠️ Ekologik muammolar</button>
+        <button class="eco-nav-button" data-section="news">📰 Ekologik yangiliklar</button>
+        <button class="eco-nav-button" data-section="ai">🤖 AI maslahatchi</button>
+        <button class="eco-nav-button" data-section="about">ℹ️ Sayt haqida</button>
+    </nav>
+
+    <div class="mt-auto text-xs text-slate-500">
+        EkoMuammo © 2026
+    </div>
+</aside>
+    
     <div id="globeViz"></div>
 
     <!-- Yuqori Chap Panel: Brend, Til va Qidiruv -->
