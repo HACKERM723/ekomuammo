@@ -24,23 +24,17 @@
     a{color:#6ee7b7}
     .glass{background:var(--panel);backdrop-filter:blur(16px);border:1px solid rgba(148,163,184,.18);border-radius:18px}
     #eco-sidebar{position:fixed;z-index:50;inset:0 auto 0 0;width:76px;padding:22px 10px;background:rgba(4,10,22,.96);border-right:1px solid #243247;display:flex;flex-direction:column;gap:22px;overflow:hidden;transition:width .28s ease}
-    #eco-sidebar:hover{width:260px;padding:22px 16px}
     .brand{height:42px;min-height:42px;display:flex;align-items:center;gap:12px;white-space:nowrap}
     .brand-icon{width:44px;min-width:44px;text-align:center;font-size:25px}
     .brand-name{font-size:20px;font-weight:800;opacity:0;transition:opacity .2s}
-    #eco-sidebar:hover .brand-name{opacity:1}
     .nav{display:flex;flex-direction:column;gap:10px}
     .nav-btn{height:50px;min-height:50px;width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:13px;background:transparent;color:#cbd5e1;text-align:left;white-space:nowrap;box-shadow:0 0 9px color-mix(in srgb,var(--accent) 12%,transparent)}
     .nav-btn:nth-child(1){--accent:#f5a623}.nav-btn:nth-child(2){--accent:#10d9a0}.nav-btn:nth-child(3){--accent:#38bdf8}.nav-btn:nth-child(4){--accent:#ff914d}.nav-btn:nth-child(5){--accent:#a78bfa}.nav-btn:nth-child(6){--accent:#f472b6}.nav-btn:nth-child(7){--accent:#60a5fa}
     .nav-icon{width:28px;min-width:28px;text-align:center;font-size:20px}
     .nav-label{opacity:0;visibility:hidden;transition:opacity .2s}
-    #eco-sidebar:hover .nav-label{opacity:1;visibility:visible}
-    #eco-sidebar:not(:hover) .nav-btn{width:56px;margin:auto;padding:8px 0;justify-content:center;position:relative}
-    #eco-sidebar:not(:hover) .nav-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
     .nav-btn:hover,.nav-btn.active{background:color-mix(in srgb,var(--accent) 12%,transparent);color:white;border-color:var(--accent)}
     .nav-btn.active{box-shadow:0 0 12px color-mix(in srgb,var(--accent) 32%,transparent)}
     .side-footer{margin-top:auto;white-space:nowrap;color:#64748b;font-size:11px;opacity:0}
-    #eco-sidebar:hover .side-footer{opacity:1}
     #mobile-menu{display:none;position:fixed;z-index:70;top:12px;left:12px;padding:10px 13px;border:1px solid #334155;border-radius:10px;background:#0f172a;color:white}
     #app{margin-left:76px;min-height:100vh}
     .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 24px;background:rgba(7,17,31,.92);backdrop-filter:blur(15px);border-bottom:1px solid #1e293b}
@@ -108,7 +102,6 @@
     @media(max-width:768px){
       #eco-sidebar{width:260px;padding:22px 16px;transform:translateX(-100%);transition:transform .25s}
       #eco-sidebar.open{transform:translateX(0)}
-      #eco-sidebar:hover{width:260px}
       #eco-sidebar .brand-name,#eco-sidebar .nav-label,#eco-sidebar .side-footer{opacity:1;visibility:visible}
       #eco-sidebar .nav-btn{width:100%;justify-content:flex-start;padding:8px 12px}
       #eco-sidebar .nav-icon{position:static;transform:none}
@@ -135,7 +128,6 @@
     body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;background-image:radial-gradient(rgba(148,190,220,.35) .7px,transparent .7px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
     #app{position:relative;z-index:1;margin-left:80px}
     #eco-sidebar{z-index:80;width:80px;padding:22px 10px;overflow-x:hidden;overflow-y:auto;border-right:1px solid rgba(94,234,212,.15);box-shadow:12px 0 45px rgba(0,0,0,.18);transition:width .25s ease,transform .25s ease,padding .25s ease}
-    #eco-sidebar:hover{width:80px;padding:22px 10px}
     #eco-sidebar.open{width:282px;padding:22px 17px}
     #eco-sidebar:not(.open) .brand-name,#eco-sidebar:not(.open) .nav-label,#eco-sidebar:not(.open) .side-footer{opacity:0!important;visibility:hidden!important}
     .brand{width:100%;border:0;background:transparent;color:white;cursor:pointer;text-align:left;flex-shrink:0}
@@ -199,7 +191,6 @@
     @media(max-width:900px){#app{margin-left:0}.topbar{padding-left:76px}}
     @media(max-width:768px){
       #eco-sidebar{width:min(300px,88vw);padding:22px 16px;transform:translateX(-105%);transition:transform .25s ease;width:min(300px,88vw)}
-      #eco-sidebar:hover{width:min(300px,88vw);padding:22px 16px}
       #eco-sidebar.open{width:min(300px,88vw);transform:translateX(0);padding:22px 16px}
       #eco-sidebar .brand-name,#eco-sidebar .nav-label,#eco-sidebar .side-footer{opacity:1;visibility:visible}
       #eco-sidebar .nav-btn{width:100%;justify-content:flex-start;padding:8px 12px;margin:0}
@@ -213,97 +204,92 @@
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
   
-    /* Navigation fix: expanded menu layout must not depend on hover state. */
-    #eco-sidebar.open:not(:hover) .nav-btn,
+
+    /* SIDEBAR: one source of truth; open state is controlled only by click/JS. */
+    #eco-sidebar {
+      width:80px;
+      padding:22px 10px;
+      overflow-x:hidden;
+      overflow-y:auto;
+      transition:width .25s ease, transform .25s ease, padding .25s ease;
+    }
+    #eco-sidebar.open {
+      width:282px;
+      padding:22px 17px;
+    }
+    #eco-sidebar .brand-name,
+    #eco-sidebar .nav-label,
+    #eco-sidebar .side-footer {
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+    }
+    #eco-sidebar.open .brand-name,
+    #eco-sidebar.open .nav-label,
+    #eco-sidebar.open .side-footer {
+      opacity:1;
+      visibility:visible;
+      pointer-events:auto;
+    }
+    #eco-sidebar .nav-btn {
+      width:58px;
+      min-width:58px;
+      margin:0 auto;
+      padding:7px;
+      justify-content:center;
+      position:relative;
+    }
     #eco-sidebar.open .nav-btn {
       width:100%;
+      min-width:0;
       margin:0;
       padding:8px 12px;
       justify-content:flex-start;
       position:relative;
     }
-    #eco-sidebar.open:not(:hover) .nav-icon,
-    #eco-sidebar.open .nav-icon {
+    #eco-sidebar .nav-icon {
       position:static;
       left:auto;
       top:auto;
       transform:none;
       flex:0 0 38px;
     }
-    #eco-sidebar.open:not(:hover) .nav-label,
-    #eco-sidebar.open .nav-label,
-    #eco-sidebar.open .brand-name,
-    #eco-sidebar.open .side-footer {
-      opacity:1!important;
-      visibility:visible!important;
-    }
-    #eco-sidebar.open { overflow-x:hidden; overflow-y:auto; }
-
-    /* FINAL MENU BEHAVIOR: explicit click state only; never collapses on pointer leave. */
-    #eco-sidebar,
-    #eco-sidebar:hover {
-      width:80px !important;
-      padding:22px 10px !important;
-      transition:width .25s ease, transform .25s ease, padding .25s ease !important;
-    }
-    #eco-sidebar.open,
-    #eco-sidebar.open:hover {
-      width:282px !important;
-      padding:22px 17px !important;
-    }
-    #eco-sidebar:not(.open) .brand-name,
-    #eco-sidebar:not(.open) .nav-label,
-    #eco-sidebar:not(.open) .side-footer {
-      opacity:0 !important;
-      visibility:hidden !important;
-      pointer-events:none !important;
-    }
-    #eco-sidebar.open .brand-name,
-    #eco-sidebar.open .nav-label,
-    #eco-sidebar.open .side-footer {
-      opacity:1 !important;
-      visibility:visible !important;
-      pointer-events:auto !important;
-    }
-    #eco-sidebar.open .nav-btn,
-    #eco-sidebar.open:not(:hover) .nav-btn,
-    #eco-sidebar.open:hover .nav-btn {
-      display:flex !important;
-      width:100% !important;
-      min-width:0 !important;
-      margin:0 !important;
-      padding:8px 12px !important;
-      justify-content:flex-start !important;
-      position:relative !important;
-      gap:13px !important;
-    }
-    #eco-sidebar.open .nav-icon,
-    #eco-sidebar.open:not(:hover) .nav-icon,
-    #eco-sidebar.open:hover .nav-icon {
-      position:static !important;
-      left:auto !important;
-      top:auto !important;
-      transform:none !important;
-      flex:0 0 38px !important;
-    }
     #eco-sidebar.open .nav-label { white-space:normal; }
-    #sidebar-backdrop.visible { display:block !important; }
+    #sidebar-backdrop { display:none; }
+    #sidebar-backdrop.visible { display:block; }
     #mobile-menu { touch-action:manipulation; }
     #eco-sidebar, #sidebar-backdrop { -webkit-tap-highlight-color:transparent; }
-    @media(max-width:768px) {
-      #eco-sidebar, #eco-sidebar:hover {
-        width:min(300px,88vw) !important;
-        padding:22px 16px !important;
+
+    @media (min-width:769px) {
+      #eco-sidebar { transform:translateX(0); }
+      #sidebar-backdrop.visible { display:none; }
+    }
+    @media (max-width:768px) {
+      #eco-sidebar {
+        width:min(300px,88vw);
+        padding:22px 16px;
         transform:translateX(-105%);
       }
-      #eco-sidebar.open, #eco-sidebar.open:hover {
-        width:min(300px,88vw) !important;
-        padding:22px 16px !important;
-        transform:translateX(0) !important;
+      #eco-sidebar.open {
+        width:min(300px,88vw);
+        padding:22px 16px;
+        transform:translateX(0);
       }
-      #eco-sidebar.open .nav-btn,
-      #eco-sidebar.open:not(:hover) .nav-btn,
-      #eco-sidebar.open:hover .nav-btn { width:100% !important; }
+      #eco-sidebar .brand-name,
+      #eco-sidebar .nav-label,
+      #eco-sidebar .side-footer {
+        opacity:1;
+        visibility:visible;
+        pointer-events:auto;
+      }
+      #eco-sidebar .nav-btn {
+        width:100%;
+        min-width:0;
+        margin:0;
+        padding:8px 12px;
+        justify-content:flex-start;
+      }
+      #app { margin-left:0; }
       body.menu-open { overflow:hidden; }
     }
 
@@ -725,18 +711,23 @@
     const sidebarBackdrop = $("sidebar-backdrop");
 
     function setMenuOpen(open) {
-      // Menu holati faqat tugma/class orqali boshqariladi; hover holatiga bog‘liq emas.
+      const isMobile = window.matchMedia("(max-width: 768px)").matches;
       sidebar.classList.toggle("open", open);
-      sidebarBackdrop.classList.toggle("visible", open);
+      // Backdrop faqat mobil ekranda ishlaydi; desktopda hover/cursor menyuni boshqarmaydi.
+      sidebarBackdrop.classList.toggle("visible", open && isMobile);
       menuButton.setAttribute("aria-expanded", String(open));
       menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-      document.body.classList.toggle("menu-open", open && window.innerWidth <= 768);
+      document.body.classList.toggle("menu-open", open && isMobile);
     }
 
     menuButton.addEventListener("click", () =>
       setMenuOpen(!sidebar.classList.contains("open"))
     );
     sidebarBackdrop.addEventListener("click", () => setMenuOpen(false));
+    window.addEventListener("resize", () => {
+      if (sidebar.classList.contains("open")) setMenuOpen(true);
+      else setMenuOpen(false);
+    });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") setMenuOpen(false);
     });
