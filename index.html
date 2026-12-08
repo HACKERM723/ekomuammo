@@ -239,6 +239,74 @@
     }
     #eco-sidebar.open { overflow-x:hidden; overflow-y:auto; }
 
+    /* FINAL MENU BEHAVIOR: explicit click state only; never collapses on pointer leave. */
+    #eco-sidebar,
+    #eco-sidebar:hover {
+      width:80px !important;
+      padding:22px 10px !important;
+      transition:width .25s ease, transform .25s ease, padding .25s ease !important;
+    }
+    #eco-sidebar.open,
+    #eco-sidebar.open:hover {
+      width:282px !important;
+      padding:22px 17px !important;
+    }
+    #eco-sidebar:not(.open) .brand-name,
+    #eco-sidebar:not(.open) .nav-label,
+    #eco-sidebar:not(.open) .side-footer {
+      opacity:0 !important;
+      visibility:hidden !important;
+      pointer-events:none !important;
+    }
+    #eco-sidebar.open .brand-name,
+    #eco-sidebar.open .nav-label,
+    #eco-sidebar.open .side-footer {
+      opacity:1 !important;
+      visibility:visible !important;
+      pointer-events:auto !important;
+    }
+    #eco-sidebar.open .nav-btn,
+    #eco-sidebar.open:not(:hover) .nav-btn,
+    #eco-sidebar.open:hover .nav-btn {
+      display:flex !important;
+      width:100% !important;
+      min-width:0 !important;
+      margin:0 !important;
+      padding:8px 12px !important;
+      justify-content:flex-start !important;
+      position:relative !important;
+      gap:13px !important;
+    }
+    #eco-sidebar.open .nav-icon,
+    #eco-sidebar.open:not(:hover) .nav-icon,
+    #eco-sidebar.open:hover .nav-icon {
+      position:static !important;
+      left:auto !important;
+      top:auto !important;
+      transform:none !important;
+      flex:0 0 38px !important;
+    }
+    #eco-sidebar.open .nav-label { white-space:normal; }
+    #sidebar-backdrop.visible { display:block !important; }
+    #mobile-menu { touch-action:manipulation; }
+    #eco-sidebar, #sidebar-backdrop { -webkit-tap-highlight-color:transparent; }
+    @media(max-width:768px) {
+      #eco-sidebar, #eco-sidebar:hover {
+        width:min(300px,88vw) !important;
+        padding:22px 16px !important;
+        transform:translateX(-105%);
+      }
+      #eco-sidebar.open, #eco-sidebar.open:hover {
+        width:min(300px,88vw) !important;
+        padding:22px 16px !important;
+        transform:translateX(0) !important;
+      }
+      #eco-sidebar.open .nav-btn,
+      #eco-sidebar.open:not(:hover) .nav-btn,
+      #eco-sidebar.open:hover .nav-btn { width:100% !important; }
+      body.menu-open { overflow:hidden; }
+    }
+
   </style>
 </head>
 <body>
@@ -657,10 +725,12 @@
     const sidebarBackdrop = $("sidebar-backdrop");
 
     function setMenuOpen(open) {
+      // Menu holati faqat tugma/class orqali boshqariladi; hover holatiga bog‘liq emas.
       sidebar.classList.toggle("open", open);
-      sidebarBackdrop.classList.toggle("visible", open && window.innerWidth <= 768);
+      sidebarBackdrop.classList.toggle("visible", open);
       menuButton.setAttribute("aria-expanded", String(open));
       menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      document.body.classList.toggle("menu-open", open && window.innerWidth <= 768);
     }
 
     menuButton.addEventListener("click", () =>
