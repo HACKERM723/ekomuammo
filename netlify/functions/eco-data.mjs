@@ -9,6 +9,15 @@ const INDICATORS = {
     source: "World Bank — World Development Indicators"
   },
 
+  "AG.SRF.TOTL.K2": {
+    label: "Surface area (sq. km)",
+    unit: "km²",
+    labelUz: "Umumiy sirt maydoni",
+    labelEn: "Surface area",
+    labelRu: "Общая площадь поверхности",
+    source: "FAO data via World Bank — World Development Indicators"
+  },
+
   "EN.GHG.CO2.PC.CE.AR5": {
     label: "CO2 emissions per capita",
     unit: "t CO2e/person",
@@ -79,10 +88,9 @@ function jsonResponse(
   );
 }
 
-// World Bank'dan haqiqiy davlatlar ro'yxatini olish
-async function fetchValidCountryCodes() {
+// World Bank'dan haqiqiy mamlakatlar ro'yxati va rasmiy metama'lumotlarni olish.
+async function fetchCountryCatalog() {
   const url = new URL(`${WORLD_BANK_BASE}/country`);
-
   url.searchParams.set("format", "json");
   url.searchParams.set("per_page", "400");
 
@@ -92,38 +100,90 @@ async function fetchValidCountryCodes() {
   });
 
   if (!response.ok) {
-    throw new Error(
-      `World Bank country list error: ${response.status}`
-    );
+    throw new Error(`World Bank country list error: ${response.status}`);
   }
 
   const data = await response.json();
-
   if (!Array.isArray(data) || !Array.isArray(data[1])) {
     throw new Error("Invalid World Bank country list response");
   }
 
-  const validCodes = new Set();
-
+  const countryInfo = {};
   for (const country of data[1]) {
     const code = country.id;
     const region = country.region?.value;
 
     if (
-      code &&
-      /^[A-Z]{3}$/.test(code) &&
-      region &&
-      region !== "Aggregates"
-    ) {
-      validCodes.add(code);
+      !code ||
+      !/^[A-Z]{3}$/.test(code) ||
+      !region ||
+      region === "Aggregates"
+    ) continue;
+
+    countryInfo[code] = {
+      iso2Code: country.iso2Code || null,
+      name: country.name || null,
+      capitalCity: country.capitalCity || null,
+      region,
+      incomeLevel: country.incomeLevel?.value || null,
+      latitude: country.latitude !== null && country.latitude !== undefined && String(country.latitude).trim() !== "" && Number.isFinite(Number(country.latitude)) ? Number(country.latitude) : null,
+      longitude: country.longitude !== null && country.longitude !== undefined && String(country.longitude).trim() !== "" && Number.isFinite(Number(country.longitude)) ? Number(country.longitude) : null
+    };
+  }
+
+  if (Object.keys(countryInfo).length === 0) {
+    throw new Error("No valid country metadata received from World Bank");
+  }
+
+  return countryInfo;
+}
+
+// Census Bureau World Population Clock. This is an estimate, not a live count.
+async function fetchWorldPopulationClock() {
+  const url = "https://www.census.gov/popclock/data/population.php";
+
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(15000)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Census Bureau clock HTTP ${response.status}`);
     }
-  }
 
-  if (validCodes.size === 0) {
-    throw new Error("No valid country codes received from World Bank");
-  }
+    const payload = await response.json();
+    const world = payload?.world;
+    const population = Number(world?.population);
+    const lastUpdated = Number(world?.last_updated);
+    const rawRate = Number(world?.population_rate);
+    const interval = String(world?.rate_interval || "second").toLowerCase();
 
-  return validCodes;
+    if (
+      !Number.isFinite(population) || population <= 0 ||
+      !Number.isFinite(lastUpdated) || lastUpdated <= 0 ||
+      !Number.isFinite(rawRate)
+    ) {
+      throw new Error("Census Bureau clock returned incomplete world data");
+    }
+
+    const divisor = interval.startsWith("minute") ? 60 :
+      interval.startsWith("hour") ? 3600 :
+      interval.startsWith("day") ? 86400 : 1;
+
+    return {
+      population: Math.round(population),
+      ratePerSecond: rawRate / divisor,
+      lastUpdated,
+      sourceDate: world.date || null,
+      source: "U.S. Census Bureau — World Population Clock",
+      sourceUrl: "https://www.census.gov/popclock/world",
+      methodologyUrl: "https://www.census.gov/data/data-tools/population-clock/world-notes.html"
+    };
+  } catch (error) {
+    console.warn("Census Bureau world population clock unavailable:", error);
+    return null;
+  }
 }
 
 // World Bank API'dan bitta sahifani olish
@@ -199,11 +259,7 @@ async function fetchIndicator(indicator) {
 // Faqat haqiqiy davlat kodlarini qabul qilish
 function isCountryRecord(record, validCountryCodes) {
   const iso = record?.countryiso3code;
-
-  return Boolean(
-    iso &&
-    validCountryCodes.has(iso)
-  );
+  return Boolean(iso && validCountryCodes.has(iso));
 }
 
 // Har bir davlat uchun eng so'nggi mavjud qiymatni tanlash
@@ -261,32 +317,25 @@ export default async (request) => {
   }
 
   try {
-    // Haqiqiy davlatlar kodlarini olish
-    const validCountryCodes = await fetchValidCountryCodes();
+    // Rasmiy mamlakat katalogi: poytaxt, mintaqa, daromad toifasi va ISO kodlari.
+    const countryInfo = await fetchCountryCatalog();
+    const validCountryCodes = new Set(Object.keys(countryInfo));
 
     const indicatorEntries = Object.entries(INDICATORS);
 
-    // 6 ta indikatorni olish
-    const fetched = await Promise.all(
-      indicatorEntries.map(async ([code]) => {
+    // Barcha indikatorlar va Census Bureau global aholi bahosini parallel olish.
+    const [fetched, populationClock] = await Promise.all([
+      Promise.all(indicatorEntries.map(async ([code]) => {
         const records = await fetchIndicator(code);
+        return [code, latestByCountry(records, validCountryCodes)];
+      })),
+      fetchWorldPopulationClock()
+    ]);
 
-        return [
-          code,
-          latestByCountry(records, validCountryCodes)
-        ];
-      })
-    );
-
-    // Davlatlar bo'yicha umumiy ma'lumotlar
     const countries = {};
-
     for (const [indicatorCode, countryValues] of fetched) {
       for (const [iso3, value] of Object.entries(countryValues)) {
-        if (!countries[iso3]) {
-          countries[iso3] = {};
-        }
-
+        if (!countries[iso3]) countries[iso3] = {};
         countries[iso3][indicatorCode] = {
           value: value.value,
           year: value.year,
@@ -295,9 +344,7 @@ export default async (request) => {
       }
     }
 
-    // Indikatorlar haqida ma'lumot
     const indicatorMetadata = {};
-
     for (const [code, info] of indicatorEntries) {
       indicatorMetadata[code] = info;
     }
@@ -309,19 +356,17 @@ export default async (request) => {
       source: "World Bank",
       fetchedAt: new Date().toISOString(),
       refreshIntervalSeconds: 3600,
-
       coverageNote:
         "Latest available observation per country and indicator. Observation years may differ. Missing values are not estimated.",
-
       validCountryCount: validCountryCodes.size,
       countryCount,
-
       indicators: indicatorMetadata,
+      countryInfo,
+      populationClock,
       countries
     });
-
   } catch (error) {
-    console.error("EkoMuammo eco-data error:", error);
+    console.error("EcoProblem eco-data error:", error);
 
     return jsonResponse(
       {
