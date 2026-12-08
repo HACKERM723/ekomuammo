@@ -5,9 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="rvsbQGcccgQ-LHyNWUMOKoUuWqwKbLlHNUV6Z-koECM">
-  <title>EkoMuammo — Global ekologik ma’lumotlar platformasi</title>
-  <meta name="description" content="EkoMuammo — dunyo mamlakatlari ekologik ko‘rsatkichlarini rasmiy manbalardan ko‘rsatadigan interaktiv platforma.">
-  <meta name="keywords" content="EkoMuammo, ekologiya, ekologik xarita, World Bank, PM2.5, CO2, o‘rmonlar, suv stressi">
+  <title>EcoProblem — Global Environmental Data</title>
+  <meta name="description" content="EcoProblem — global ekologik va demografik ma’lumotlarni rasmiy manbalardan kuzatish platformasi.">
+  <meta name="keywords" content="EcoProblem, ecology, global environmental data, country statistics, World Bank, PM2.5, CO2, forests, water stress">
   <meta name="theme-color" content="#07111f">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/globe.gl"></script>
@@ -124,28 +124,119 @@
       .footer{padding:20px 14px}
     }
     @media(max-width:440px){.grid-4{grid-template-columns:1fr 1fr}.metric{font-size:22px}.bar-item{grid-template-columns:90px 1fr 55px}.lang-btn{padding:6px 7px}.top-title{font-size:15px}}
+
+    /* EcoProblem visual system: explicit navigation state, no hover-dependent menu. */
+    :root{
+      --bg:#050b17;--panel:rgba(11,20,37,.88);--muted:#9aacc2;
+      --mint:#43f0bf;--cyan:#5cdcff;--violet:#9a8cff;
+      --line:rgba(148,190,220,.16);--shadow:0 22px 70px rgba(0,0,0,.30);
+    }
+    body{background:radial-gradient(ellipse at 12% 4%,rgba(16,185,129,.12),transparent 35%),radial-gradient(ellipse at 92% 12%,rgba(56,189,248,.10),transparent 31%),#050b17}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;background-image:radial-gradient(rgba(148,190,220,.35) .7px,transparent .7px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+    #app{position:relative;z-index:1;margin-left:80px}
+    #eco-sidebar{z-index:80;width:80px;padding:22px 10px;overflow-x:hidden;overflow-y:auto;border-right:1px solid rgba(94,234,212,.15);box-shadow:12px 0 45px rgba(0,0,0,.18);transition:width .25s ease,transform .25s ease,padding .25s ease}
+    #eco-sidebar:hover{width:80px;padding:22px 10px}
+    #eco-sidebar.open{width:282px;padding:22px 17px}
+    #eco-sidebar:not(.open) .brand-name,#eco-sidebar:not(.open) .nav-label,#eco-sidebar:not(.open) .side-footer{opacity:0!important;visibility:hidden!important}
+    .brand{width:100%;border:0;background:transparent;color:white;cursor:pointer;text-align:left;flex-shrink:0}
+    .brand-icon{width:46px;min-width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,rgba(16,185,129,.28),rgba(56,189,248,.16));border:1px solid rgba(94,234,212,.35);box-shadow:0 0 24px rgba(16,185,129,.18)}
+    .brand-icon svg{width:29px;height:29px;stroke:#8fffe0;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .brand-name{font-size:19px;letter-spacing:-.04em;font-weight:800;opacity:0;visibility:hidden;transition:opacity .18s}
+    #eco-sidebar.open .brand-name{opacity:1;visibility:visible}
+    .nav{gap:9px;margin-top:4px}
+    .nav-btn{height:54px;min-height:54px;width:58px;margin:0 auto;padding:7px;justify-content:center;gap:13px;border:1px solid transparent;border-radius:15px;background:rgba(255,255,255,.025);box-shadow:none;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+    #eco-sidebar.open .nav-btn{width:100%;margin:0;padding:8px 12px;justify-content:flex-start}
+    .nav-btn:nth-child(1){--accent:#42e6b5}.nav-btn:nth-child(2){--accent:#4fcfff}.nav-btn:nth-child(3){--accent:#ffb85c}.nav-btn:nth-child(4){--accent:#aa91ff}.nav-btn:nth-child(5){--accent:#ff82b4}.nav-btn:nth-child(6){--accent:#82aaff}
+    .nav-icon{width:38px;min-width:38px;height:38px;display:grid;place-items:center;border-radius:12px;font-size:19px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 24%,transparent),rgba(255,255,255,.035));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:inset 0 1px rgba(255,255,255,.10),0 5px 18px color-mix(in srgb,var(--accent) 10%,transparent)}
+    .nav-icon svg{width:21px;height:21px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .nav-label{opacity:0;visibility:hidden;font-size:13px;font-weight:600;transition:opacity .18s}
+    #eco-sidebar.open .nav-label{opacity:1;visibility:visible}
+    #eco-sidebar:not(.open) .nav-btn{position:relative}
+    .nav-btn:hover{transform:translateX(2px);background:color-mix(in srgb,var(--accent) 9%,transparent);border-color:color-mix(in srgb,var(--accent) 42%,transparent)}
+    .nav-btn.active{background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:var(--accent);animation:activeGlow 2.3s ease-in-out infinite;}
+    @keyframes activeGlow{0%,100%{box-shadow:0 0 5px color-mix(in srgb,var(--accent) 24%,transparent),inset 0 0 4px color-mix(in srgb,var(--accent) 8%,transparent)}50%{box-shadow:0 0 17px color-mix(in srgb,var(--accent) 58%,transparent),0 0 31px color-mix(in srgb,var(--accent) 16%,transparent),inset 0 0 10px color-mix(in srgb,var(--accent) 13%,transparent)}}
+    .side-footer{opacity:0;visibility:hidden;font-size:11px}
+    #eco-sidebar.open .side-footer{opacity:1;visibility:visible}
+    #mobile-menu{display:grid;place-items:center;position:fixed;z-index:95;top:14px;left:15px;width:46px;height:46px;padding:0;border:1px solid rgba(94,234,212,.32);border-radius:14px;background:rgba(8,19,34,.94);color:#d9fff4;box-shadow:0 8px 30px rgba(0,0,0,.25);backdrop-filter:blur(12px)}
+    #mobile-menu svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+    #sidebar-backdrop{display:none;position:fixed;inset:0;z-index:75;border:0;background:rgba(0,0,0,.48);backdrop-filter:blur(3px)}
+    #sidebar-backdrop.visible{display:block}
+    .topbar{padding:14px 25px 14px 76px;background:rgba(5,11,23,.84);border-bottom:1px solid var(--line)}
+    .top-title{border:0;background:transparent;color:#eafffa;padding:4px 0;cursor:pointer;font-size:19px;letter-spacing:-.04em}
+    .top-title span{background:linear-gradient(90deg,#55f0ba,#5bd9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lang-switch{border-color:rgba(148,190,220,.19);background:rgba(13,28,47,.82)}
+    .lang-btn{font-size:12px;padding:8px 11px}
+    .page{padding:30px clamp(16px,3vw,38px);max-width:1540px}
+    .page h1{background:linear-gradient(100deg,#f4fffc 10%,#a9f9df 58%,#9adfff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{max-width:920px}
+    .glass{background:linear-gradient(145deg,rgba(15,30,50,.88),rgba(8,17,32,.92));border:1px solid rgba(148,190,220,.15);box-shadow:var(--shadow)}
+    .card,.topic-card,.news-card,.stat-box{transition:transform .22s,border-color .22s,box-shadow .22s}
+    .card:hover,.topic-card:hover,.news-card:hover{transform:translateY(-3px);border-color:rgba(94,234,212,.30);box-shadow:0 18px 50px rgba(0,0,0,.32)}
+    .metric{background:linear-gradient(90deg,#effff9,#85f3d1);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .section-title{color:#e8f8f5}
+    .btn{border-color:rgba(94,234,212,.22);background:rgba(16,40,58,.8);transition:transform .18s,filter .18s,box-shadow .18s}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(16,185,129,.13)}
+    .btn.primary{background:linear-gradient(100deg,#10b981,#31d6b0);color:#032b25}
+    .field{background:rgba(5,16,31,.88);border-color:rgba(148,190,220,.22)}
+    .map-stage{border-color:rgba(94,234,212,.18)}
+    .topic-card .topic-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,rgba(16,185,129,.19),rgba(56,189,248,.12));border:1px solid rgba(94,234,212,.2);font-size:25px}
+    .footer{position:relative;z-index:1;border-color:var(--line)}
+    .population-hero{position:relative;overflow:hidden;padding:clamp(20px,3vw,34px);margin:20px 0 22px;border-radius:24px;border:1px solid rgba(94,234,212,.28);background:radial-gradient(ellipse at 85% 25%,rgba(56,189,248,.18),transparent 40%),radial-gradient(ellipse at 10% 110%,rgba(16,185,129,.18),transparent 46%),linear-gradient(120deg,rgba(11,33,47,.96),rgba(10,20,40,.96));box-shadow:0 24px 70px rgba(0,0,0,.28)}
+    .population-hero::after{content:"";position:absolute;width:240px;height:240px;right:-65px;bottom:-145px;border:1px solid rgba(94,234,212,.14);border-radius:50%;box-shadow:0 0 0 22px rgba(94,234,212,.025),0 0 0 48px rgba(94,234,212,.02);pointer-events:none}
+    .population-kicker{display:flex;align-items:center;gap:9px;color:#a4f5dd;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    .live-dot{width:8px;height:8px;border-radius:50%;background:#39edaa;box-shadow:0 0 12px #39edaa;animation:livePulse 1.7s infinite}
+    @keyframes livePulse{50%{opacity:.45;box-shadow:0 0 3px #39edaa}}
+    .population-title{font-size:clamp(17px,2vw,22px);font-weight:700;margin:13px 0 4px;color:#dffcf3}
+    #world-population-counter{font-size:clamp(34px,6vw,64px);line-height:1.12;font-weight:800;letter-spacing:-.055em;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#fff,#8af4d2 58%,#86dfff);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+    .population-details{display:flex;flex-wrap:wrap;gap:9px 22px;margin-top:14px;color:#b7cad9;font-size:12px}
+    .population-details strong{color:#e5fff6}
+    .population-method{position:relative;z-index:1;max-width:850px;margin:16px 0 0;color:#96aabd;font-size:11px;line-height:1.6}
+    .population-source{position:relative;z-index:1;display:inline-block;margin-top:11px;font-size:12px;font-weight:700;color:#7deccc}
+    .country-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .country-fact{min-width:0;padding:12px;background:rgba(7,20,35,.75);border:1px solid rgba(148,190,220,.14);border-radius:13px}
+    .country-fact strong{display:block;margin-top:5px;font-size:13px;color:#e8fff7;overflow-wrap:anywhere}
+    .country-fact .small{font-size:10px}
+    @media(max-width:900px){#app{margin-left:0}.topbar{padding-left:76px}}
+    @media(max-width:768px){
+      #eco-sidebar{width:min(300px,88vw);padding:22px 16px;transform:translateX(-105%);transition:transform .25s ease;width:min(300px,88vw)}
+      #eco-sidebar:hover{width:min(300px,88vw);padding:22px 16px}
+      #eco-sidebar.open{width:min(300px,88vw);transform:translateX(0);padding:22px 16px}
+      #eco-sidebar .brand-name,#eco-sidebar .nav-label,#eco-sidebar .side-footer{opacity:1;visibility:visible}
+      #eco-sidebar .nav-btn{width:100%;justify-content:flex-start;padding:8px 12px;margin:0}
+      #eco-sidebar .nav-icon{position:static;transform:none}
+      .topbar{padding:14px 12px 14px 75px}
+      .page{padding:22px 14px}
+      .population-hero{margin-top:15px}
+      .country-facts{grid-template-columns:1fr}
+    }
+    @media(max-width:440px){.lang-btn{padding:7px 7px;font-size:11px}.top-title{font-size:16px}.population-details{display:grid;gap:7px}.grid-4{grid-template-columns:1fr 1fr}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
   </style>
 </head>
 <body>
-  <button id="mobile-menu" type="button" aria-label="Open menu">☰ Menu</button>
+  <button id="mobile-menu" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button id="sidebar-backdrop" type="button" aria-label="Close menu" tabindex="-1"></button>
 
   <aside id="eco-sidebar">
-    <div class="brand"><span class="brand-icon">🌍</span><span class="brand-name">EkoMuammo</span></div>
+    <button class="brand" id="brand-home" type="button" aria-label="EcoProblem home">
+      <span class="brand-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.2"/><path d="M4.5 16h23M16 3.8c4 3.8 5.7 8 5.7 12.2S20 24.4 16 28.2M16 3.8c-4 3.8-5.7 8-5.7 12.2S12 24.4 16 28.2M7.2 8.6c2.5 1.7 5.5 2.5 8.8 2.5s6.3-.8 8.8-2.5M7.2 23.4c2.5-1.7 5.5-2.5 8.8-2.5s6.3.8 8.8 2.5"/><path d="M22.7 3.9c.1 3.8-1.4 6.7-4.8 8.6-1.1-3.9.5-6.7 4.8-8.6Z"/></svg></span>
+      <span class="brand-name">EcoProblem</span>
+    </button>
     <nav class="nav" aria-label="Main navigation">
-      <button class="nav-btn active" data-page="home"><span class="nav-icon">🏠</span><span class="nav-label" data-i18n="navHome">Bosh sahifa</span></button>
-      <button class="nav-btn" data-page="map"><span class="nav-icon">🌍</span><span class="nav-label" data-i18n="navMap">Ekologik xarita</span></button>
-      <button class="nav-btn" data-page="statistics"><span class="nav-icon">📊</span><span class="nav-label" data-i18n="navStats">Ekologik statistika</span></button>
-      <button class="nav-btn" data-page="problems"><span class="nav-icon">⚠️</span><span class="nav-label" data-i18n="navProblems">Ekologik muammolar</span></button>
-      <button class="nav-btn" data-page="news"><span class="nav-icon">📰</span><span class="nav-label" data-i18n="navNews">Ekologik yangiliklar</span></button>
-      <button class="nav-btn" data-page="ai"><span class="nav-icon">🤖</span><span class="nav-label" data-i18n="navAI">AI maslahatchi</span></button>
-      <button class="nav-btn" data-page="about"><span class="nav-icon">ℹ️</span><span class="nav-label" data-i18n="navAbout">Sayt haqida</span></button>
+      <button class="nav-btn" data-page="map"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z"/></svg></span><span class="nav-label" data-i18n="navMap">Ekologik xarita</span></button>
+      <button class="nav-btn" data-page="statistics"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7M3 20h18"/></svg></span><span class="nav-label" data-i18n="navStats">Ekologik statistika</span></button>
+      <button class="nav-btn" data-page="problems"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span><span class="nav-label" data-i18n="navProblems">Ekologik muammolar</span></button>
+      <button class="nav-btn" data-page="news"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM3 7v12a2 2 0 0 0 2 2M8 8h8M8 12h8M8 16h5"/></svg></span><span class="nav-label" data-i18n="navNews">Ekologik yangiliklar</span></button>
+      <button class="nav-btn" data-page="ai"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4m-4 6h.01M16 13h.01M9 17h6M2 12h2m16 0h2"/></svg></span><span class="nav-label" data-i18n="navAI">AI maslahatchi</span></button>
+      <button class="nav-btn" data-page="about"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><span class="nav-label" data-i18n="navAbout">Sayt haqida</span></button>
     </nav>
-    <div class="side-footer">EkoMuammo © 2026</div>
+    <div class="side-footer">EcoProblem © 2026</div>
   </aside>
 
   <div id="app">
     <header class="topbar">
-      <div class="top-title">Eko<span>Muammo</span></div>
+      <button class="top-title" id="top-home" type="button" aria-label="EcoProblem home">Eco<span>Problem</span></button>
       <div class="lang-switch" aria-label="Language">
         <button class="lang-btn active" data-lang="uz">O‘zbek</button>
         <button class="lang-btn" data-lang="en">English</button>
@@ -157,6 +248,17 @@
       <section id="page-home" class="page active">
         <h1 data-i18n="homeTitle">Sayyoramiz ekologik holati</h1>
         <p class="lead" data-i18n="homeLead">Rasmiy xalqaro ma’lumotlar asosida dunyo ekologik ko‘rsatkichlarini kuzating, taqqoslang va tushuning.</p>
+        <article class="population-hero" aria-live="polite">
+          <div class="population-kicker"><span class="live-dot"></span><span data-i18n="populationKicker">JAHON AHOLISI · YANGILANUVCHI BAHO</span></div>
+          <h2 class="population-title" data-i18n="populationTitle">Dunyo aholisi</h2>
+          <div id="world-population-counter">—</div>
+          <div class="population-details">
+            <span><strong data-i18n="populationRateLabel">Taxminiy sof o‘sish:</strong> <span id="world-population-rate">—</span></span>
+            <span><strong data-i18n="populationUpdatedLabel">Manba yangilagan vaqt:</strong> <span id="world-population-updated">—</span></span>
+          </div>
+          <p class="population-method" data-i18n="populationMethodNote">Bu jonli sanash emas, rasmiy demografik ma’lumotlarga asoslangan taxminiy hisoblagich.</p>
+          <a class="population-source" href="https://www.census.gov/popclock/world" target="_blank" rel="noopener" data-i18n="populationSourceLabel">Manba: U.S. Census Bureau — World Population Clock ↗</a>
+        </article>
         <div class="grid grid-4">
           <article class="glass card"><div class="small" data-i18n="homeCountries">Ma’lumot kelgan davlatlar</div><div class="metric" id="home-country-count">—</div><div class="small" data-i18n="homeCountriesHint">World Bank API javobidagi mamlakatlar</div></article>
           <article class="glass card"><div class="small" data-i18n="homeIndicators">Ko‘rsatkichlar</div><div class="metric" id="home-indicator-count">6</div><div class="small" data-i18n="homeIndicatorsHint">Har birining yili alohida ko‘rsatiladi</div></article>
@@ -202,6 +304,11 @@
               <span class="pill" id="country-code">EARTH</span>
               <h2 id="country-name" style="font-size:24px;font-weight:800;margin:8px 0 3px" data-i18n="selectCountry">Davlatni tanlang</h2>
               <p id="country-region" class="small" data-i18n="selectCountryHint">Globus yoki qidiruv orqali davlatni tanlang.</p>
+              <div class="country-facts">
+                <div class="country-fact"><span class="small" data-i18n="countryCapitalLabel">Poytaxt</span><strong id="country-capital">—</strong></div>
+                <div class="country-fact"><span class="small" data-i18n="countryAreaLabel">Umumiy maydoni</span><strong id="country-area">—</strong><div id="country-area-year" class="small">—</div></div>
+                <div class="country-fact"><span class="small" data-i18n="countryIncomeLabel">Daromad toifasi</span><strong id="country-income-level">—</strong></div>
+              </div>
             </div>
             <div class="stat-grid">
               <div class="stat-box"><div class="small" data-i18n="metricPopulation">Aholi soni</div><div class="stat-value" id="country-population">—</div><div class="stat-year" id="country-population-year">—</div></div>
@@ -232,8 +339,19 @@
             <option value="ER.H2O.FWST.ZS">Suv stressi — %</option>
             <option value="EG.FEC.RNEW.ZS">Qayta tiklanuvchi energiya — %</option>
             <option value="SP.POP.TOTL">Aholi soni — kishi</option>
+            <option value="AG.SRF.TOTL.K2">Umumiy maydon — km²</option>
           </select>
           <div id="stats-indicator-description" class="small" style="margin-top:9px">PM2.5: yillik o‘rtacha ta’sirlanish.</div>
+        </div>
+        <h2 class="section-title" data-i18n="unitsTitle">Belgilar va o‘lchov birliklari</h2>
+        <div class="grid grid-3">
+          <article class="glass card"><div class="topic-icon">👥</div><h3 data-i18n="unitsPopulationHeading">Aholi — kishi</h3><p class="small" data-i18n="unitsPopulationText">Mamlakatda yashovchi jami aholi soni. Bu yillik rasmiy statistik baho, sekundma-sekund o‘lchanmaydi.</p></article>
+          <article class="glass card"><div class="topic-icon">🗺️</div><h3 data-i18n="unitsAreaHeading">Maydon — km²</h3><p class="small" data-i18n="unitsAreaText">Davlatning umumiy sirt maydoni. Ichki suv havzalari ham kiritiladi.</p></article>
+          <article class="glass card"><div class="topic-icon">🏭</div><h3>CO₂e/kishi — tonna</h3><p class="small" data-i18n="unitsCo2Text">Bir kishiga to‘g‘ri keladigan CO₂ ekvivalenti issiqxona gazlari chiqindisi.</p></article>
+          <article class="glass card"><div class="topic-icon">🌳</div><h3 data-i18n="unitsForestHeading">O‘rmon — %</h3><p class="small" data-i18n="unitsForestText">O‘rmonlar egallagan maydonning mamlakat quruqlik maydoniga nisbati.</p></article>
+          <article class="glass card"><div class="topic-icon">🌫️</div><h3>PM2.5 — µg/m³</h3><p class="small" data-i18n="unitsPmText">Bir kub metr havodagi mayda zarrachalar massasi bo‘yicha yillik o‘rtacha ta’sirlanish. Bu AQI emas.</p></article>
+          <article class="glass card"><div class="topic-icon">💧</div><h3 data-i18n="unitsWaterHeading">Suv stressi — %</h3><p class="small" data-i18n="unitsWaterText">Chuchuk suv olish hajmining mavjud qayta tiklanuvchi suv resurslariga nisbati.</p></article>
+          <article class="glass card"><div class="topic-icon">⚡</div><h3 data-i18n="unitsRenewableHeading">Qayta tiklanuvchi energiya — %</h3><p class="small" data-i18n="unitsRenewableText">Yakuniy energiya iste’molida quyosh, shamol, gidro va boshqa qayta tiklanuvchi manbalar ulushi.</p></article>
         </div>
         <h2 class="section-title" data-i18n="statsTop">Eng yuqori qiymatlar (mavjud ma’lumotlar ichida)</h2>
         <div class="glass card"><div id="stats-chart" class="chart-list"><p class="small">Ma’lumotlar yuklanmoqda…</p></div></div>
@@ -305,8 +423,8 @@
       </section>
 
       <section id="page-about" class="page">
-        <h1 data-i18n="aboutTitle">EkoMuammo haqida</h1>
-        <p class="lead" data-i18n="aboutLead">EkoMuammo — ochiq xalqaro ekologik ma’lumotlarni tushunarli va taqqoslanadigan ko‘rinishda taqdim etishga qaratilgan ma’rifiy platforma.</p>
+        <h1 data-i18n="aboutTitle">EcoProblem haqida</h1>
+        <p class="lead" data-i18n="aboutLead">EcoProblem — ochiq xalqaro ekologik ma’lumotlarni tushunarli va taqqoslanadigan ko‘rinishda taqdim etishga qaratilgan ma’rifiy platforma.</p>
         <div class="grid grid-2">
           <article class="glass card"><h3 data-i18n="aboutMission">Loyiha maqsadi</h3><p class="small" data-i18n="aboutMissionText">Dunyo mamlakatlari ekologik ko‘rsatkichlarini bir joyda ko‘rsatish, ma’lumot manbasini yashirmaslik va ekologik savodxonlikni oshirish.</p></article>
           <article class="glass card"><h3 data-i18n="aboutMethod">Ma’lumotlar metodologiyasi</h3><p class="small" data-i18n="aboutMethodText">Har bir indikator bo‘yicha mamlakat uchun manbada mavjud eng so‘nggi qiymat olinadi. Yillar farq qilishi mumkin; bo‘sh qiymatlar hisoblab chiqarilmaydi.</p></article>
@@ -332,12 +450,12 @@
         <div class="glass card" style="margin-top:15px">
           <div class="small" data-i18n="author">Loyiha muallifi</div>
           <div style="font-size:18px;font-weight:800;margin-top:5px">Anvarjonov Mirzohid</div>
-          <p class="small" style="margin-top:8px">EkoMuammo © 2026</p>
+          <p class="small" style="margin-top:8px">EcoProblem © 2026</p>
         </div>
       </section>
     </main>
 
-    <footer class="footer">EkoMuammo · <span data-i18n="footerText">Ochiq ma’lumotlar asosidagi ma’rifiy loyiha.</span></footer>
+    <footer class="footer">EcoProblem · <span data-i18n="footerText">Ochiq ma’lumotlar asosidagi ma’rifiy loyiha.</span></footer>
   </div>
 
   <script>
@@ -348,6 +466,7 @@
 
     const INDICATOR_CODES = {
       population: "SP.POP.TOTL",
+      surfaceArea: "AG.SRF.TOTL.K2",
       co2: "EN.GHG.CO2.PC.CE.AR5",
       forest: "AG.LND.FRST.ZS",
       pm25: "EN.ATM.PM25.MC.M3",
@@ -364,8 +483,8 @@
         problemsTitle:"Global ekologik muammolar",problemsLead:"Asosiy ekologik bosimlar, ularning sabablari va kamaytirish yo‘llari haqida ma’lumot.",climateTitle:"Iqlim o‘zgarishi",climateText:"Issiqxona gazlari atmosferada issiqlikni ushlab qoladi. Energetika, transport, sanoat va yer foydalanishidagi o‘zgarishlar emissiyalarga ta’sir qiladi.",climateCause:"Sabab: qazilma yoqilg‘ilar va yer qoplamining o‘zgarishi.",climateEffect:"Oqibat: issiq to‘lqinlari, yog‘in rejimining o‘zgarishi va dengiz sathining ko‘tarilishi.",climateSolution:"Yechim: energiya samaradorligi, toza energiya va moslashuv rejalari.",airTitle:"Havo ifloslanishi",airText:"PM2.5 kabi mayda zarrachalar havoda uzoq turishi va nafas orqali organizmga kirishi mumkin.",airCause:"Sabab: transport, elektr ishlab chiqarish, sanoat va yoqilg‘i yoqish.",airEffect:"Oqibat: aholi salomatligi va ekotizimlarga salbiy ta’sir.",airSolution:"Yechim: emissiyalarni kamaytirish, jamoat transporti va toza isitish.",waterTitle:"Suv tanqisligi va stressi",waterText:"Suv stressi chuchuk suv olish hajmining mavjud qayta tiklanuvchi resurslarga nisbatini ifodalaydi va ekologik oqim ehtiyojlarini hisobga oladi.",waterCause:"Sabab: samarasiz sug‘orish, talabning ortishi va qurg‘oqchilik.",waterEffect:"Oqibat: suv ta’minoti, qishloq xo‘jaligi va tabiatga bosim.",waterSolution:"Yechim: suvni tejash, yo‘qotishlarni kamaytirish va havza boshqaruvi.",forestTitle:"O‘rmonlarning qisqarishi",forestText:"O‘rmonlar uglerod aylanishi, tuproq, suv rejimi va biologik xilma-xillik uchun muhim.",forestCause:"Sabab: yer ochish, noqonuniy kesish, yong‘inlar va infratuzilma bosimi.",forestEffect:"Oqibat: yashash joylarining yo‘qolishi va uglerod zaxirasining kamayishi.",forestSolution:"Yechim: barqaror o‘rmon xo‘jaligi, tiklash va yong‘inlarning oldini olish.",bioTitle:"Biologik xilma-xillik",bioText:"Turlar, genetik xilma-xillik va ekotizimlarning kamayishi tabiatning barqarorligiga ta’sir qiladi.",bioCause:"Sabab: yashash joylari o‘zgarishi, ifloslanish, invaziv turlar va ortiqcha foydalanish.",bioEffect:"Oqibat: ekotizim xizmatlari va oziq-ovqat tizimlariga bosim.",bioSolution:"Yechim: muhofaza hududlari va tabiatni tiklash.",wasteTitle:"Chiqindilar va plastik",wasteText:"Chiqindilarni noto‘g‘ri boshqarish tuproq, suv va dengiz muhitiga zarar yetkazishi mumkin.",wasteCause:"Sabab: ortiqcha iste’mol, bir martalik mahsulotlar va saralash tizimining sustligi.",wasteEffect:"Oqibat: ifloslanish, resurs yo‘qotilishi va tabiatga zarar.",wasteSolution:"Yechim: kamaytirish, qayta foydalanish, saralash va xavfsiz qayta ishlash.",
         newsTitle:"Ekologik yangiliklar va hisobotlar",newsLead:"Quyida xalqaro tashkilotlarning rasmiy yangiliklar va hisobot sahifalari jamlangan. Havolalarni ochib, eng so‘nggi e’lonlarni bevosita manbadan o‘qing.",newsNotice:"Bu sahifada tasdiqlanmagan yoki uydirma sarlavhalar ko‘rsatilmaydi. Tashkilotlarning rasmiy sahifalari orqali yangiliklar yangilanib boradi.",newsUnepTitle:"BMT Atrof-muhit dasturi",newsUnepText:"Global ekologik siyosat, ifloslanish, tabiat va iqlim bo‘yicha rasmiy yangiliklar hamda hisobotlar.",newsWmoTitle:"Jahon meteorologiya tashkiloti",newsWmoText:"Iqlim holati, ob-havo xavflari va global kuzatuvlar bo‘yicha xabarlar.",newsWhoTitle:"Jahon sog‘liqni saqlash tashkiloti",newsWhoText:"Havo ifloslanishi, iqlim va inson salomatligi bilan bog‘liq e’lonlar.",newsFaoTitle:"Oziq-ovqat va qishloq xo‘jaligi tashkiloti",newsFaoText:"Suv, yer, o‘rmonlar va qishloq xo‘jaligi resurslari bo‘yicha yangiliklar.",newsWbTitle:"World Bank — Environment",newsWbText:"Ekologik rivojlanish, iqlim moliyasi va mamlakatlar kesimidagi tahlillar.",newsIpccTitle:"Iqlim o‘zgarishi bo‘yicha hukumatlararo panel",newsIpccText:"Iqlim fani va xavflari bo‘yicha ilmiy baholashlar va maxsus hisobotlar.",visitSource:"Rasmiy sahifani ochish ↗",
         aiTitle:"AI ekologik maslahatchi",aiLead:"Ekologiya, iqlim, suv, havo va barqaror yechimlar haqida savol bering. AI javoblarini rasmiy manbalar bilan tekshiring.",aiCountryLabel:"Tahlil uchun davlat (ixtiyoriy)",aiCountryHint:"Davlat tanlansa, mavjud ma’lumotlar savol kontekstiga qo‘shiladi.",aiPrivacy:"Savolingiz uchinchi tomon AI xizmatiga yuboriladi. Maxfiy yoki shaxsiy ma’lumot kiritmang. AI javobi rasmiy statistika o‘rnini bosmaydi.",aiIdeas:"Savol namunalari",aiWelcome:"Salom! Ekologiyaga oid savolingizni yozing.",send:"Yuborish",
-        aboutTitle:"EkoMuammo haqida",aboutLead:"EkoMuammo — ochiq xalqaro ekologik ma’lumotlarni tushunarli va taqqoslanadigan ko‘rinishda taqdim etishga qaratilgan ma’rifiy platforma.",aboutMission:"Loyiha maqsadi",aboutMissionText:"Dunyo mamlakatlari ekologik ko‘rsatkichlarini bir joyda ko‘rsatish, ma’lumot manbasini yashirmaslik va ekologik savodxonlikni oshirish.",aboutMethod:"Ma’lumotlar metodologiyasi",aboutMethodText:"Har bir indikator bo‘yicha mamlakat uchun manbada mavjud eng so‘nggi qiymat olinadi. Yillar farq qilishi mumkin; bo‘sh qiymatlar hisoblab chiqarilmaydi.",aboutSources:"Ma’lumot manbalari",aboutLimits:"Cheklovlar va aniqlik",limit1:"“Eng so‘nggi qiymat” degani bugungi yil degani emas. Xalqaro statistika kechikib e’lon qilinishi mumkin.",limit2:"Turli indikatorlar turli metodologiya, davr va qamrovga ega.",limit3:"PM2.5 ko‘rsatkichi AQI emas va alohida monitoring stansiyasining real vaqt o‘lchovi hisoblanmaydi.",limit4:"Globusdagi rang faqat PM2.5 bo‘yicha vizual yo‘riqnoma, barcha ekologik muammolarni birlashtirgan reyting emas.",limit5:"AI javoblari avtomatik hosil qilinadi; muhim xulosalarni rasmiy manbalardan tekshirish kerak.",author:"Loyiha muallifi",footerText:"Ochiq ma’lumotlar asosidagi ma’rifiy loyiha.",
-        loading:"Ma’lumotlar yuklanmoqda…",loaded:"World Bank ma’lumotlari yuklandi.",loadError:"Ma’lumotlarni yuklab bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.",missing:"Ma’lumot mavjud emas",searchPlaceholder:"Davlat nomini qidiring…",noMatches:"Mos davlat topilmadi.",year:"Yil",source:"Manba",notSelected:"Tanlanmagan",aiThinking:"AI javob tayyorlamoqda…",aiError:"AI xizmatiga ulanish imkoni bo‘lmadi. Keyinroq qayta urinib ko‘ring.",aiDisclaimer:"AI javobi rasmiy ma’lumot emas; tekshirib foydalaning.",noDataRows:"Bu ko‘rsatkich bo‘yicha hozircha qiymat topilmadi."
+        aboutTitle:"EcoProblem haqida",aboutLead:"EcoProblem — ochiq xalqaro ekologik ma’lumotlarni tushunarli va taqqoslanadigan ko‘rinishda taqdim etishga qaratilgan ma’rifiy platforma.",aboutMission:"Loyiha maqsadi",aboutMissionText:"Dunyo mamlakatlari ekologik ko‘rsatkichlarini bir joyda ko‘rsatish, ma’lumot manbasini yashirmaslik va ekologik savodxonlikni oshirish.",aboutMethod:"Ma’lumotlar metodologiyasi",aboutMethodText:"Har bir indikator bo‘yicha mamlakat uchun manbada mavjud eng so‘nggi qiymat olinadi. Yillar farq qilishi mumkin; bo‘sh qiymatlar hisoblab chiqarilmaydi.",aboutSources:"Ma’lumot manbalari",aboutLimits:"Cheklovlar va aniqlik",limit1:"“Eng so‘nggi qiymat” degani bugungi yil degani emas. Xalqaro statistika kechikib e’lon qilinishi mumkin.",limit2:"Turli indikatorlar turli metodologiya, davr va qamrovga ega.",limit3:"PM2.5 ko‘rsatkichi AQI emas va alohida monitoring stansiyasining real vaqt o‘lchovi hisoblanmaydi.",limit4:"Globusdagi rang faqat PM2.5 bo‘yicha vizual yo‘riqnoma, barcha ekologik muammolarni birlashtirgan reyting emas.",limit5:"AI javoblari avtomatik hosil qilinadi; muhim xulosalarni rasmiy manbalardan tekshirish kerak.",author:"Loyiha muallifi",footerText:"Ochiq ma’lumotlar asosidagi ma’rifiy loyiha.",
+        populationKicker:"JAHON AHOLISI · YANGILANUVCHI BAHO",populationTitle:"Dunyo aholisi",populationRateLabel:"Taxminiy sof o‘sish:",populationUpdatedLabel:"Manba yangilagan vaqt:",populationMethodNote:"Bu jonli sanash emas, rasmiy demografik ma’lumotlarga asoslangan taxminiy hisoblagich. Raqam har soniyada model bo‘yicha yangilanadi.",populationSourceLabel:"Manba: U.S. Census Bureau — World Population Clock ↗",countryCapitalLabel:"Poytaxt",countryAreaLabel:"Umumiy maydoni",countryIncomeLabel:"Daromad toifasi",populationUnavailable:"Aholi hisoblagichi hozircha yuklanmadi.",unitsTitle:"Belgilar va o‘lchov birliklari",unitsPopulationHeading:"Aholi — kishi",unitsPopulationText:"Mamlakatda yashovchi jami aholi soni. Bu yillik rasmiy statistik baho, sekundma-sekund o‘lchanmaydi.",unitsAreaHeading:"Maydon — km²",unitsAreaText:"Davlatning umumiy sirt maydoni. Ichki suv havzalari ham kiritiladi.",unitsCo2Text:"Bir kishiga to‘g‘ri keladigan CO₂ ekvivalenti issiqxona gazlari chiqindisi.",unitsForestHeading:"O‘rmon — %",unitsForestText:"O‘rmonlar egallagan maydonning mamlakat quruqlik maydoniga nisbati.",unitsPmText:"Bir kub metr havodagi mayda zarrachalar massasi bo‘yicha yillik o‘rtacha ta’sirlanish. Bu AQI emas.",unitsWaterHeading:"Suv stressi — %",unitsWaterText:"Chuchuk suv olish hajmining mavjud qayta tiklanuvchi suv resurslariga nisbati.",unitsRenewableHeading:"Qayta tiklanuvchi energiya — %",unitsRenewableText:"Yakuniy energiya iste’molida quyosh, shamol, gidro va boshqa qayta tiklanuvchi manbalar ulushi.",loading:"Ma’lumotlar yuklanmoqda…",loaded:"World Bank ma’lumotlari yuklandi.",loadError:"Ma’lumotlarni yuklab bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.",missing:"Ma’lumot mavjud emas",searchPlaceholder:"Davlat nomini qidiring…",noMatches:"Mos davlat topilmadi.",year:"Yil",source:"Manba",notSelected:"Tanlanmagan",aiThinking:"AI javob tayyorlamoqda…",aiError:"AI xizmatiga ulanish imkoni bo‘lmadi. Keyinroq qayta urinib ko‘ring.",aiDisclaimer:"AI javobi rasmiy ma’lumot emas; tekshirib foydalaning.",noDataRows:"Bu ko‘rsatkich bo‘yicha hozircha qiymat topilmadi."
       },
       en: {
         navHome:"Home",navMap:"Eco map",navStats:"Statistics",navProblems:"Environmental issues",navNews:"Environmental news",navAI:"AI advisor",navAbout:"About",
@@ -375,8 +494,8 @@
         problemsTitle:"Global environmental issues",problemsLead:"Learn about major environmental pressures, their causes and ways to reduce them.",climateTitle:"Climate change",climateText:"Greenhouse gases trap heat in the atmosphere. Energy, transport, industry and land-use changes affect emissions.",climateCause:"Cause: fossil fuels and land-cover change.",climateEffect:"Impact: heatwaves, changing precipitation patterns and sea-level rise.",climateSolution:"Response: energy efficiency, clean energy and adaptation planning.",airTitle:"Air pollution",airText:"Fine particles such as PM2.5 can remain airborne and enter the body through breathing.",airCause:"Cause: transport, power generation, industry and fuel combustion.",airEffect:"Impact: harm to human health and ecosystems.",airSolution:"Response: reduce emissions, improve public transport and use cleaner heating.",waterTitle:"Water scarcity and stress",waterText:"Water stress measures freshwater withdrawals as a share of available renewable freshwater resources, accounting for environmental flow requirements.",waterCause:"Cause: inefficient irrigation, growing demand and drought.",waterEffect:"Impact: pressure on water supply, agriculture and nature.",waterSolution:"Response: conserve water, reduce losses and improve basin management.",forestTitle:"Forest loss",forestText:"Forests are important for the carbon cycle, soil, water systems and biodiversity.",forestCause:"Cause: land conversion, illegal logging, fires and infrastructure pressure.",forestEffect:"Impact: habitat loss and reduced carbon stocks.",forestSolution:"Response: sustainable forest management, restoration and fire prevention.",bioTitle:"Biodiversity",bioText:"Declines in species, genetic diversity and ecosystems affect nature’s resilience.",bioCause:"Cause: habitat change, pollution, invasive species and overexploitation.",bioEffect:"Impact: pressure on ecosystem services and food systems.",bioSolution:"Response: protected areas and nature restoration.",wasteTitle:"Waste and plastics",wasteText:"Poor waste management can damage soil, water and marine environments.",wasteCause:"Cause: overconsumption, single-use products and weak sorting systems.",wasteEffect:"Impact: pollution, resource loss and harm to nature.",wasteSolution:"Response: reduce, reuse, sort and recycle safely.",
         newsTitle:"Environmental news and reports",newsLead:"This page collects official news and report pages from international organizations. Open the links to read the latest updates directly from their sources.",newsNotice:"Unverified or invented headlines are not displayed. Updates are available on the organizations’ official pages.",newsUnepTitle:"UN Environment Programme",newsUnepText:"Official updates and reports on global environmental policy, pollution, nature and climate.",newsWmoTitle:"World Meteorological Organization",newsWmoText:"Updates on climate conditions, weather risks and global monitoring.",newsWhoTitle:"World Health Organization",newsWhoText:"Updates related to air pollution, climate and human health.",newsFaoTitle:"Food and Agriculture Organization",newsFaoText:"News on water, land, forests and agricultural resources.",newsWbTitle:"World Bank — Environment",newsWbText:"Analysis on environmental development, climate finance and countries.",newsIpccTitle:"Intergovernmental Panel on Climate Change",newsIpccText:"Scientific assessments and special reports on climate science and risks.",visitSource:"Visit official page ↗",
         aiTitle:"AI environmental advisor",aiLead:"Ask about ecology, climate, water, air and sustainable solutions. Verify AI answers against official sources.",aiCountryLabel:"Country for context (optional)",aiCountryHint:"If selected, available country data is added to the question context.",aiPrivacy:"Your question is sent to a third-party AI service. Do not enter private or sensitive information. AI output is not official statistics.",aiIdeas:"Example questions",aiWelcome:"Hello! Ask an environmental question.",send:"Send",
-        aboutTitle:"About EkoMuammo",aboutLead:"EkoMuammo is an educational platform designed to present open international environmental data in an understandable and comparable format.",aboutMission:"Project mission",aboutMissionText:"Bring environmental indicators for countries together, show data sources transparently and improve environmental literacy.",aboutMethod:"Data methodology",aboutMethodText:"For each indicator, the latest available observation is selected for each country. Years may differ; missing values are not estimated.",aboutSources:"Data sources",aboutLimits:"Limitations and accuracy",limit1:"“Latest value” does not necessarily mean the current year. International statistics may be published with a delay.",limit2:"Indicators have different methodologies, periods and coverage.",limit3:"PM2.5 is not AQI and is not a real-time measurement from an individual monitoring station.",limit4:"Globe colors are a visual guide to PM2.5 only, not a combined ranking of all environmental issues.",limit5:"AI answers are generated automatically; verify important conclusions using official sources.",author:"Project author",footerText:"An educational project based on open data.",
-        loading:"Loading data…",loaded:"World Bank data loaded.",loadError:"Could not load data. Please try again later.",missing:"No data available",searchPlaceholder:"Search country…",noMatches:"No matching country found.",year:"Year",source:"Source",notSelected:"Not selected",aiThinking:"AI is preparing a response…",aiError:"Could not connect to the AI service. Please try again later.",aiDisclaimer:"AI output is not official data; verify before use.",noDataRows:"No values are currently available for this indicator."
+        aboutTitle:"About EcoProblem",aboutLead:"EcoProblem is an educational platform designed to present open international environmental data in an understandable and comparable format.",aboutMission:"Project mission",aboutMissionText:"Bring environmental indicators for countries together, show data sources transparently and improve environmental literacy.",aboutMethod:"Data methodology",aboutMethodText:"For each indicator, the latest available observation is selected for each country. Years may differ; missing values are not estimated.",aboutSources:"Data sources",aboutLimits:"Limitations and accuracy",limit1:"“Latest value” does not necessarily mean the current year. International statistics may be published with a delay.",limit2:"Indicators have different methodologies, periods and coverage.",limit3:"PM2.5 is not AQI and is not a real-time measurement from an individual monitoring station.",limit4:"Globe colors are a visual guide to PM2.5 only, not a combined ranking of all environmental issues.",limit5:"AI answers are generated automatically; verify important conclusions using official sources.",author:"Project author",footerText:"An educational project based on open data.",
+        populationKicker:"WORLD POPULATION · UPDATED ESTIMATE",populationTitle:"World population",populationRateLabel:"Estimated net increase:",populationUpdatedLabel:"Source last updated:",populationMethodNote:"This is not a live headcount. It is an estimate based on official demographic data and is modelled to update every second.",populationSourceLabel:"Source: U.S. Census Bureau — World Population Clock ↗",countryCapitalLabel:"Capital",countryAreaLabel:"Total surface area",countryIncomeLabel:"Income group",populationUnavailable:"The population clock is temporarily unavailable.",unitsTitle:"Symbols and measurement units",unitsPopulationHeading:"Population — people",unitsPopulationText:"The total number of people living in a country. This is an annual statistical estimate, not a second-by-second count.",unitsAreaHeading:"Area — km²",unitsAreaText:"The country's total surface area, including inland water bodies.",unitsCo2Text:"Greenhouse gas emissions expressed as CO₂-equivalent tonnes per person.",unitsForestHeading:"Forest area — %",unitsForestText:"Forest area as a share of the country's total land area.",unitsPmText:"Annual mean exposure to fine-particle mass per cubic metre of air. This is not AQI.",unitsWaterHeading:"Water stress — %",unitsWaterText:"Freshwater withdrawals relative to available renewable freshwater resources.",unitsRenewableHeading:"Renewable energy — %",unitsRenewableText:"Renewable sources such as solar, wind and hydropower as a share of final energy consumption.",loading:"Loading data…",loaded:"World Bank data loaded.",loadError:"Could not load data. Please try again later.",missing:"No data available",searchPlaceholder:"Search country…",noMatches:"No matching country found.",year:"Year",source:"Source",notSelected:"Not selected",aiThinking:"AI is preparing a response…",aiError:"Could not connect to the AI service. Please try again later.",aiDisclaimer:"AI output is not official data; verify before use.",noDataRows:"No values are currently available for this indicator."
       },
       ru: {
         navHome:"Главная",navMap:"Эко-карта",navStats:"Статистика",navProblems:"Экологические проблемы",navNews:"Эко-новости",navAI:"ИИ-консультант",navAbout:"О проекте",
@@ -386,13 +505,14 @@
         problemsTitle:"Глобальные экологические проблемы",problemsLead:"Информация об основных экологических нагрузках, их причинах и способах их снижения.",climateTitle:"Изменение климата",climateText:"Парниковые газы удерживают тепло в атмосфере. Энергетика, транспорт, промышленность и изменения землепользования влияют на выбросы.",climateCause:"Причина: ископаемое топливо и изменение земного покрова.",climateEffect:"Последствия: волны жары, изменение осадков и повышение уровня моря.",climateSolution:"Меры: энергоэффективность, чистая энергия и адаптационное планирование.",airTitle:"Загрязнение воздуха",airText:"Мелкие частицы, такие как PM2.5, могут долго находиться в воздухе и проникать в организм при дыхании.",airCause:"Причина: транспорт, производство электроэнергии, промышленность и сжигание топлива.",airEffect:"Последствия: вред здоровью людей и экосистемам.",airSolution:"Меры: сокращение выбросов, общественный транспорт и более чистое отопление.",waterTitle:"Нехватка воды и водный стресс",waterText:"Водный стресс показывает долю забора пресной воды относительно доступных возобновляемых ресурсов с учётом экологических потребностей в воде.",waterCause:"Причина: неэффективное орошение, рост спроса и засухи.",waterEffect:"Последствия: давление на водоснабжение, сельское хозяйство и природу.",waterSolution:"Меры: экономия воды, сокращение потерь и управление бассейнами.",forestTitle:"Сокращение лесов",forestText:"Леса важны для круговорота углерода, почв, водного режима и биоразнообразия.",forestCause:"Причина: преобразование земель, незаконная вырубка, пожары и инфраструктурное давление.",forestEffect:"Последствия: потеря мест обитания и сокращение запасов углерода.",forestSolution:"Меры: устойчивое лесопользование, восстановление и предотвращение пожаров.",bioTitle:"Биоразнообразие",bioText:"Сокращение видов, генетического разнообразия и экосистем влияет на устойчивость природы.",bioCause:"Причина: изменение мест обитания, загрязнение, инвазивные виды и чрезмерное использование ресурсов.",bioEffect:"Последствия: давление на экосистемные услуги и продовольственные системы.",bioSolution:"Меры: охраняемые территории и восстановление природы.",wasteTitle:"Отходы и пластик",wasteText:"Неправильное управление отходами может наносить вред почве, воде и морской среде.",wasteCause:"Причина: чрезмерное потребление, одноразовые товары и слабая система сортировки.",wasteEffect:"Последствия: загрязнение, потеря ресурсов и ущерб природе.",wasteSolution:"Меры: сокращение, повторное использование, сортировка и безопасная переработка.",
         newsTitle:"Экологические новости и отчёты",newsLead:"Здесь собраны официальные страницы новостей и отчётов международных организаций. Открывайте ссылки, чтобы читать последние публикации непосредственно из источников.",newsNotice:"Непроверенные или вымышленные заголовки не отображаются. Обновления доступны на официальных страницах организаций.",newsUnepTitle:"Программа ООН по окружающей среде",newsUnepText:"Официальные новости и отчёты о глобальной экологической политике, загрязнении, природе и климате.",newsWmoTitle:"Всемирная метеорологическая организация",newsWmoText:"Новости о климате, погодных рисках и глобальном мониторинге.",newsWhoTitle:"Всемирная организация здравоохранения",newsWhoText:"Публикации о загрязнении воздуха, климате и здоровье человека.",newsFaoTitle:"Продовольственная и сельскохозяйственная организация",newsFaoText:"Новости о воде, земле, лесах и сельскохозяйственных ресурсах.",newsWbTitle:"Всемирный банк — окружающая среда",newsWbText:"Аналитика по экологическому развитию, климатическому финансированию и странам.",newsIpccTitle:"Межправительственная группа экспертов по изменению климата",newsIpccText:"Научные оценки и специальные доклады о климате и рисках.",visitSource:"Открыть официальный сайт ↗",
         aiTitle:"ИИ-экологический консультант",aiLead:"Задавайте вопросы об экологии, климате, воде, воздухе и устойчивых решениях. Проверяйте ответы ИИ по официальным источникам.",aiCountryLabel:"Страна для контекста (необязательно)",aiCountryHint:"Если страна выбрана, доступные данные добавляются в контекст вопроса.",aiPrivacy:"Ваш вопрос отправляется стороннему ИИ-сервису. Не вводите личные или конфиденциальные сведения. Ответ ИИ не является официальной статистикой.",aiIdeas:"Примеры вопросов",aiWelcome:"Здравствуйте! Задайте вопрос об экологии.",send:"Отправить",
-        aboutTitle:"О проекте EkoMuammo",aboutLead:"EkoMuammo — образовательная платформа, представляющая открытые международные экологические данные в понятном и сопоставимом формате.",aboutMission:"Цель проекта",aboutMissionText:"Собрать экологические показатели стран в одном месте, прозрачно показывать источники и повышать экологическую грамотность.",aboutMethod:"Методология данных",aboutMethodText:"Для каждого показателя выбирается последнее доступное наблюдение по стране. Годы могут различаться; пропущенные значения не рассчитываются.",aboutSources:"Источники данных",aboutLimits:"Ограничения и точность",limit1:"«Последнее значение» не обязательно относится к текущему году. Международная статистика может публиковаться с задержкой.",limit2:"Показатели имеют разные методологии, периоды и охват.",limit3:"PM2.5 — это не AQI и не измерение в реальном времени отдельной станции мониторинга.",limit4:"Цвет глобуса — только визуальная подсказка по PM2.5, а не общий рейтинг экологических проблем.",limit5:"Ответы ИИ генерируются автоматически; важные выводы следует проверять по официальным источникам.",author:"Автор проекта",footerText:"Образовательный проект на основе открытых данных.",
-        loading:"Загрузка данных…",loaded:"Данные Всемирного банка загружены.",loadError:"Не удалось загрузить данные. Попробуйте позже.",missing:"Нет доступных данных",searchPlaceholder:"Поиск страны…",noMatches:"Страна не найдена.",year:"Год",source:"Источник",notSelected:"Не выбрано",aiThinking:"ИИ готовит ответ…",aiError:"Не удалось подключиться к ИИ-сервису. Попробуйте позже.",aiDisclaimer:"Ответ ИИ не является официальными данными; проверяйте информацию.",noDataRows:"Для этого показателя пока нет значений."
+        aboutTitle:"О проекте EcoProblem",aboutLead:"EcoProblem — образовательная платформа, представляющая открытые международные экологические данные в понятном и сопоставимом формате.",aboutMission:"Цель проекта",aboutMissionText:"Собрать экологические показатели стран в одном месте, прозрачно показывать источники и повышать экологическую грамотность.",aboutMethod:"Методология данных",aboutMethodText:"Для каждого показателя выбирается последнее доступное наблюдение по стране. Годы могут различаться; пропущенные значения не рассчитываются.",aboutSources:"Источники данных",aboutLimits:"Ограничения и точность",limit1:"«Последнее значение» не обязательно относится к текущему году. Международная статистика может публиковаться с задержкой.",limit2:"Показатели имеют разные методологии, периоды и охват.",limit3:"PM2.5 — это не AQI и не измерение в реальном времени отдельной станции мониторинга.",limit4:"Цвет глобуса — только визуальная подсказка по PM2.5, а не общий рейтинг экологических проблем.",limit5:"Ответы ИИ генерируются автоматически; важные выводы следует проверять по официальным источникам.",author:"Автор проекта",footerText:"Образовательный проект на основе открытых данных.",
+        populationKicker:"НАСЕЛЕНИЕ МИРА · ОБНОВЛЯЕМАЯ ОЦЕНКА",populationTitle:"Население мира",populationRateLabel:"Расчётный чистый прирост:",populationUpdatedLabel:"Время обновления источника:",populationMethodNote:"Это не подсчёт людей в реальном времени, а оценка на основе официальной демографической статистики. Значение обновляется каждую секунду по модели.",populationSourceLabel:"Источник: U.S. Census Bureau — World Population Clock ↗",countryCapitalLabel:"Столица",countryAreaLabel:"Общая площадь",countryIncomeLabel:"Группа дохода",populationUnavailable:"Счётчик населения временно недоступен.",unitsTitle:"Обозначения и единицы измерения",unitsPopulationHeading:"Население — человек",unitsPopulationText:"Общая численность жителей страны. Это годовая статистическая оценка, а не подсчёт каждую секунду.",unitsAreaHeading:"Площадь — км²",unitsAreaText:"Общая площадь поверхности страны, включая внутренние водоёмы.",unitsCo2Text:"Выбросы парниковых газов в тоннах эквивалента CO₂ на человека.",unitsForestHeading:"Леса — %",unitsForestText:"Доля площади лесов в общей площади суши страны.",unitsPmText:"Среднегодовое воздействие массы мелких частиц на кубический метр воздуха. Это не AQI.",unitsWaterHeading:"Водный стресс — %",unitsWaterText:"Забор пресной воды относительно доступных возобновляемых водных ресурсов.",unitsRenewableHeading:"Возобновляемая энергия — %",unitsRenewableText:"Доля солнечной, ветровой, гидроэнергии и других возобновляемых источников в конечном энергопотреблении.",loading:"Загрузка данных…",loaded:"Данные Всемирного банка загружены.",loadError:"Не удалось загрузить данные. Попробуйте позже.",missing:"Нет доступных данных",searchPlaceholder:"Поиск страны…",noMatches:"Страна не найдена.",year:"Год",source:"Источник",notSelected:"Не выбрано",aiThinking:"ИИ готовит ответ…",aiError:"Не удалось подключиться к ИИ-сервису. Попробуйте позже.",aiDisclaimer:"Ответ ИИ не является официальными данными; проверяйте информацию.",noDataRows:"Для этого показателя пока нет значений."
       }
     };
 
     const indicatorMeta = {
       "SP.POP.TOTL": {unit:"people",name:{uz:"Aholi soni",en:"Population",ru:"Население"},description:{uz:"Mamlakatning jami aholisi.",en:"Total population of the country.",ru:"Общая численность населения страны."}},
+      "AG.SRF.TOTL.K2": {unit:"km²",name:{uz:"Umumiy sirt maydoni",en:"Surface area",ru:"Общая площадь поверхности"},description:{uz:"Ichki suv havzalarini ham qamrab oladigan umumiy sirt maydoni.",en:"Total surface area, including inland water bodies.",ru:"Общая площадь поверхности, включая внутренние водоёмы."}},
       "EN.GHG.CO2.PC.CE.AR5": {unit:"t CO₂e/kishi",name:{uz:"CO₂ chiqindisi / kishi",en:"CO₂ emissions / capita",ru:"Выбросы CO₂ / на человека"},description:{uz:"Aholi jon boshiga CO₂ ekvivalenti chiqindilari.",en:"CO₂-equivalent emissions per person.",ru:"Выбросы в эквиваленте CO₂ на человека."}},
       "AG.LND.FRST.ZS": {unit:"%",name:{uz:"O‘rmonlar ulushi",en:"Forest area",ru:"Доля лесов"},description:{uz:"O‘rmon maydonining umumiy quruqlik maydoniga nisbati.",en:"Forest area as a share of land area.",ru:"Площадь лесов в процентах от площади суши."}},
       "EN.ATM.PM25.MC.M3": {unit:"µg/m³",name:{uz:"PM2.5 ta’sirlanishi",en:"PM2.5 exposure",ru:"Воздействие PM2.5"},description:{uz:"Aholi vazniga ko‘ra hisoblangan yillik o‘rtacha PM2.5 ta’sirlanishi; AQI emas.",en:"Population-weighted annual mean PM2.5 exposure; not AQI.",ru:"Среднегодовое воздействие PM2.5 с учётом населения; не AQI."}},
@@ -474,15 +594,16 @@
     };
 
     function setPage(page) {
+      if (!document.getElementById(`page-${page}`)) page = "home";
       document.querySelectorAll(".page").forEach(el =>
         el.classList.toggle("active", el.id === `page-${page}`)
       );
 
       document.querySelectorAll(".nav-btn").forEach(el =>
-        el.classList.toggle("active", el.dataset.page === page)
+        el.classList.toggle("active", Boolean(el.dataset.page) && el.dataset.page === page)
       );
 
-      $("eco-sidebar").classList.remove("open");
+      setMenuOpen(false);
 
       if (page === "map") {
         setTimeout(() => {
@@ -504,9 +625,26 @@
       btn.addEventListener("click", () => setPage(btn.dataset.go))
     );
 
-    $("mobile-menu").addEventListener("click", () =>
-      $("eco-sidebar").classList.toggle("open")
+    const sidebar = $("eco-sidebar");
+    const menuButton = $("mobile-menu");
+    const sidebarBackdrop = $("sidebar-backdrop");
+
+    function setMenuOpen(open) {
+      sidebar.classList.toggle("open", open);
+      sidebarBackdrop.classList.toggle("visible", open && window.innerWidth <= 768);
+      menuButton.setAttribute("aria-expanded", String(open));
+      menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    }
+
+    menuButton.addEventListener("click", () =>
+      setMenuOpen(!sidebar.classList.contains("open"))
     );
+    sidebarBackdrop.addEventListener("click", () => setMenuOpen(false));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") setMenuOpen(false);
+    });
+    $("brand-home").addEventListener("click", () => setPage("home"));
+    $("top-home").addEventListener("click", () => setPage("home"));
 
     function setLanguage(lang) {
       if (!translations[lang]) return;
@@ -535,6 +673,7 @@
       renderCountryPanel(selectedFeature);
       renderStatistics();
       renderHomeStatus();
+      updateWorldPopulationCounter();
       renderSearchResults($("country-search").value.trim());
       populateAICountries();
     }
@@ -542,6 +681,57 @@
     document.querySelectorAll(".lang-btn").forEach(btn =>
       btn.addEventListener("click", () => setLanguage(btn.dataset.lang))
     );
+
+    let populationBase = null;
+    let populationRatePerSecond = 0;
+    let populationBaseTimestamp = 0;
+    let populationIntervalStarted = false;
+
+    function formatPopulation(value) {
+      return new Intl.NumberFormat(
+        currentLang === "uz" ? "uz-UZ" : currentLang === "ru" ? "ru-RU" : "en-US",
+        { maximumFractionDigits: 0 }
+      ).format(Math.max(0, Math.round(value)));
+    }
+
+    function updateWorldPopulationCounter() {
+      const counter = $("world-population-counter");
+      const clock = ecoData?.populationClock;
+
+      if (!clock || !Number.isFinite(populationBase)) {
+        counter.textContent = "—";
+        $("world-population-rate").textContent = tr("populationUnavailable");
+        $("world-population-updated").textContent = "—";
+        return;
+      }
+
+      const elapsedSeconds = Math.max(0, (Date.now() - populationBaseTimestamp) / 1000);
+      const estimatedNow = populationBase + elapsedSeconds * populationRatePerSecond;
+      counter.textContent = formatPopulation(estimatedNow);
+      const dailyRate = populationRatePerSecond * 86400;
+      $("world-population-rate").textContent = `${formatPopulation(dailyRate)} / ${currentLang === "ru" ? "день" : currentLang === "en" ? "day" : "kun"}`;
+      $("world-population-updated").textContent = new Date(populationBaseTimestamp).toLocaleString(
+        currentLang === "uz" ? "uz-UZ" : currentLang === "ru" ? "ru-RU" : "en-US"
+      );
+    }
+
+    function applyPopulationClock(clock) {
+      if (!clock) {
+        populationBase = null;
+        updateWorldPopulationCounter();
+        return;
+      }
+
+      populationBase = Number(clock.population);
+      populationRatePerSecond = Number(clock.ratePerSecond) || 0;
+      populationBaseTimestamp = Number(clock.lastUpdated) * 1000;
+      updateWorldPopulationCounter();
+
+      if (!populationIntervalStarted) {
+        populationIntervalStarted = true;
+        window.setInterval(updateWorldPopulationCounter, 1000);
+      }
+    }
 
     function renderHomeStatus() {
       const countryCount = ecoData?.countryCount ??
@@ -587,6 +777,7 @@
         }
 
         ecoData = payload;
+        applyPopulationClock(payload.populationClock);
 
         renderHomeStatus();
 
@@ -602,14 +793,14 @@
         renderStatistics();
         populateAICountries();
 
-        console.log("EkoMuammo API:", {
+        console.log("EcoProblem API:", {
           countries: Object.keys(ecoData.countries).length,
           indicators: Object.keys(indicatorMeta).length,
           sampleCountry: ecoData.countries.UZB || null
         });
 
       } catch (error) {
-        console.error("EkoMuammo data error:", error);
+        console.error("EcoProblem data error:", error);
         $("global-data-status").textContent = tr("loadError");
         $("global-data-status").className = "notice";
       }
@@ -737,6 +928,10 @@
         $("country-code").textContent = "EARTH";
         $("country-name").textContent = tr("selectCountry");
         $("country-region").textContent = tr("selectCountryHint");
+        $("country-capital").textContent = "—";
+        $("country-area").textContent = "—";
+        $("country-area-year").textContent = "—";
+        $("country-income-level").textContent = "—";
 
         ["population","co2","forest","pm","water","renewable"].forEach(key => {
           $(`country-${key}`).textContent = "—";
@@ -749,13 +944,28 @@
 
       const iso = isoCode(feature);
 
-      $("country-code").textContent = iso || "—";
+      const countryInfo = ecoData?.countryInfo?.[iso] || {};
+      $("country-code").textContent = countryInfo.iso2Code
+        ? `${iso || "—"} · ${countryInfo.iso2Code}`
+        : (iso || "—");
       $("country-name").textContent = countryName(feature);
-      $("country-region").textContent =
-        feature.properties?.CONTINENT || "—";
+      $("country-region").textContent = [
+        feature.properties?.CONTINENT,
+        countryInfo.region
+      ].filter(Boolean).join(" · ") || "—";
+      $("country-capital").textContent = countryInfo.capitalCity || tr("missing");
+      $("country-income-level").textContent = countryInfo.incomeLevel || tr("missing");
+      const areaItem = valueFor(feature, INDICATOR_CODES.surfaceArea);
+      $("country-area").textContent = areaItem
+        ? `${fmt(areaItem.value, 0)} km²`
+        : tr("missing");
+      $("country-area-year").textContent = areaItem
+        ? `${tr("year")}: ${areaItem.year}`
+        : tr("missing");
 
       const mapping = {
         population:INDICATOR_CODES.population,
+        surfaceArea:INDICATOR_CODES.surfaceArea,
         co2:INDICATOR_CODES.co2,
         forest:INDICATOR_CODES.forest,
         pm:INDICATOR_CODES.pm25,
@@ -1133,6 +1343,7 @@
       renderStatistics();
       renderCountryPanel(selectedFeature);
       renderHomeStatus();
+      updateWorldPopulationCounter();
       populateAICountries();
     }
 
