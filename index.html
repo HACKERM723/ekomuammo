@@ -537,10 +537,106 @@
       ).format(Number(value));
     };
 
-    const countryName = (feature) => {
-      const p = feature.properties || {};
-      return p.ADMIN || p.NAME_EN || p.NAME || "Unknown";
+    const countryLocale = () =>
+      currentLang === "uz" ? "uz-Latn-UZ" :
+      currentLang === "ru" ? "ru-RU" : "en";
+
+    const countryCode2 = (feature) => {
+      const p = feature?.properties || {};
+      const iso3 = isoCode(feature);
+      const info = iso3 ? ecoData?.countryInfo?.[iso3] : null;
+      const candidates = [
+        info?.iso2Code,
+        p.ISO_A2_EH,
+        p.ISO_A2,
+        p.POSTAL
+      ];
+      return candidates.find(code =>
+        typeof code === "string" && /^[A-Z]{2}$/.test(code)
+      ) || null;
     };
+
+    const localizedCountryName = (iso2, fallback) => {
+      if (iso2 && typeof Intl.DisplayNames === "function") {
+        try {
+          const names = new Intl.DisplayNames([countryLocale()], { type: "region" });
+          const localized = names.of(iso2);
+          if (localized && localized !== iso2) return localized;
+        } catch (error) {
+          console.warn("Country-name localization unavailable:", error);
+        }
+      }
+      return fallback || "Unknown";
+    };
+
+    const countryName = (feature) => {
+      const p = feature?.properties || {};
+      return localizedCountryName(
+        countryCode2(feature),
+        p.ADMIN || p.NAME_EN || p.NAME
+      );
+    };
+
+    const REGION_TRANSLATIONS = {
+      "Africa": { uz: "Afrika", ru: "Африка", en: "Africa" },
+      "Asia": { uz: "Osiyo", ru: "Азия", en: "Asia" },
+      "Europe": { uz: "Yevropa", ru: "Европа", en: "Europe" },
+      "North America": { uz: "Shimoliy Amerika", ru: "Северная Америка", en: "North America" },
+      "South America": { uz: "Janubiy Amerika", ru: "Южная Америка", en: "South America" },
+      "Oceania": { uz: "Okeaniya", ru: "Океания", en: "Oceania" },
+      "Seven seas (open ocean)": { uz: "Ochiq okean hududlari", ru: "Открытый океан", en: "Open ocean" },
+      "East Asia & Pacific": { uz: "Sharqiy Osiyo va Tinch okeani", ru: "Восточная Азия и Тихоокеанский регион", en: "East Asia & Pacific" },
+      "Europe & Central Asia": { uz: "Yevropa va Markaziy Osiyo", ru: "Европа и Центральная Азия", en: "Europe & Central Asia" },
+      "Latin America & Caribbean": { uz: "Lotin Amerikasi va Karib havzasi", ru: "Латинская Америка и Карибский бассейн", en: "Latin America & Caribbean" },
+      "Middle East & North Africa": { uz: "Yaqin Sharq va Shimoliy Afrika", ru: "Ближний Восток и Северная Африка", en: "Middle East & North Africa" },
+      "North America": { uz: "Shimoliy Amerika", ru: "Северная Америка", en: "North America" },
+      "South Asia": { uz: "Janubiy Osiyo", ru: "Южная Азия", en: "South Asia" },
+      "Sub-Saharan Africa": { uz: "Sahroi Kabirdan janubdagi Afrika", ru: "Африка к югу от Сахары", en: "Sub-Saharan Africa" }
+    };
+
+    const INCOME_TRANSLATIONS = {
+      "High income": { uz: "Yuqori daromadli", ru: "Высокий доход", en: "High income" },
+      "Upper middle income": { uz: "Daromadi o‘rtachadan yuqori", ru: "Доход выше среднего", en: "Upper middle income" },
+      "Lower middle income": { uz: "Daromadi o‘rtachadan past", ru: "Доход ниже среднего", en: "Lower middle income" },
+      "Low income": { uz: "Past daromadli", ru: "Низкий доход", en: "Low income" }
+    };
+
+    const CAPITAL_TRANSLATIONS = {
+      "Moscow": { uz: "Moskva", ru: "Москва", en: "Moscow" },
+      "Beijing": { uz: "Pekin", ru: "Пекин", en: "Beijing" },
+      "Tokyo": { uz: "Tokio", ru: "Токио", en: "Tokyo" },
+      "Cairo": { uz: "Qohira", ru: "Каир", en: "Cairo" },
+      "New Delhi": { uz: "Yangi Dehli", ru: "Нью-Дели", en: "New Delhi" },
+      "Washington D.C.": { uz: "Vashington", ru: "Вашингтон", en: "Washington, D.C." },
+      "Washington, D.C.": { uz: "Vashington", ru: "Вашингтон", en: "Washington, D.C." },
+      "Seoul": { uz: "Seul", ru: "Сеул", en: "Seoul" },
+      "Tehran": { uz: "Tehron", ru: "Тегеран", en: "Tehran" },
+      "Baghdad": { uz: "Bag‘dod", ru: "Багдад", en: "Baghdad" },
+      "Kyiv": { uz: "Kiyev", ru: "Киев", en: "Kyiv" },
+      "Tashkent": { uz: "Toshkent", ru: "Ташкент", en: "Tashkent" },
+      "Astana": { uz: "Astana", ru: "Астана", en: "Astana" },
+      "Ankara": { uz: "Anqara", ru: "Анкара", en: "Ankara" },
+      "Baku": { uz: "Boku", ru: "Баку", en: "Baku" },
+      "Tbilisi": { uz: "Tbilisi", ru: "Тбилиси", en: "Tbilisi" },
+      "Yerevan": { uz: "Yerevan", ru: "Ереван", en: "Yerevan" },
+      "Riyadh": { uz: "Ar-Riyod", ru: "Эр-Рияд", en: "Riyadh" },
+      "Abu Dhabi": { uz: "Abu-Dabi", ru: "Абу-Даби", en: "Abu Dhabi" },
+      "London": { uz: "London", ru: "Лондон", en: "London" },
+      "Paris": { uz: "Parij", ru: "Париж", en: "Paris" },
+      "Berlin": { uz: "Berlin", ru: "Берлин", en: "Berlin" },
+      "Rome": { uz: "Rim", ru: "Рим", en: "Rome" },
+      "Madrid": { uz: "Madrid", ru: "Мадрид", en: "Madrid" },
+      "Washington": { uz: "Vashington", ru: "Вашингтон", en: "Washington" }
+    };
+
+    const localizeRegion = (value) =>
+      REGION_TRANSLATIONS[value]?.[currentLang] || value || "—";
+
+    const localizeIncome = (value) =>
+      INCOME_TRANSLATIONS[value]?.[currentLang] || value || tr("missing");
+
+    const localizeCapital = (value) =>
+      CAPITAL_TRANSLATIONS[value]?.[currentLang] || value || tr("missing");
 
     // YANGILANDI: GeoJSON va World Bank ISO-3 kodlarini moslashtirish.
     const isoCode = (feature) => {
@@ -810,7 +906,7 @@
       return {
         iso,
         name: countryName(feature),
-        region: feature.properties?.CONTINENT || "—"
+        region: localizeRegion(feature.properties?.CONTINENT)
       };
     }
 
@@ -948,11 +1044,11 @@
         : (iso || "—");
       $("country-name").textContent = countryName(feature);
       $("country-region").textContent = [
-        feature.properties?.CONTINENT,
-        countryInfo.region
-      ].filter(Boolean).join(" · ") || "—";
-      $("country-capital").textContent = countryInfo.capitalCity || tr("missing");
-      $("country-income-level").textContent = countryInfo.incomeLevel || tr("missing");
+        localizeRegion(feature.properties?.CONTINENT),
+        localizeRegion(countryInfo.region)
+      ].filter(value => value && value !== "—").join(" · ") || "—";
+      $("country-capital").textContent = localizeCapital(countryInfo.capitalCity);
+      $("country-income-level").textContent = localizeIncome(countryInfo.incomeLevel);
       const areaItem = valueFor(feature, INDICATOR_CODES.surfaceArea);
       $("country-area").textContent = areaItem
         ? `${fmt(areaItem.value, 0)} km²`
