@@ -212,6 +212,33 @@
     @media(max-width:440px){.lang-btn{padding:7px 7px;font-size:11px}.top-title{font-size:16px}.population-details{display:grid;gap:7px}.grid-4{grid-template-columns:1fr 1fr}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+  
+    /* Navigation fix: expanded menu layout must not depend on hover state. */
+    #eco-sidebar.open:not(:hover) .nav-btn,
+    #eco-sidebar.open .nav-btn {
+      width:100%;
+      margin:0;
+      padding:8px 12px;
+      justify-content:flex-start;
+      position:relative;
+    }
+    #eco-sidebar.open:not(:hover) .nav-icon,
+    #eco-sidebar.open .nav-icon {
+      position:static;
+      left:auto;
+      top:auto;
+      transform:none;
+      flex:0 0 38px;
+    }
+    #eco-sidebar.open:not(:hover) .nav-label,
+    #eco-sidebar.open .nav-label,
+    #eco-sidebar.open .brand-name,
+    #eco-sidebar.open .side-footer {
+      opacity:1!important;
+      visibility:visible!important;
+    }
+    #eco-sidebar.open { overflow-x:hidden; overflow-y:auto; }
+
   </style>
 </head>
 <body>
