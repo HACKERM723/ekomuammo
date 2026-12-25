@@ -23,7 +23,7 @@ function fixtureFetch({ failedIndicator = null } = {}) {
     }
     const code = url.pathname.split("/").at(-1);
     if (code === failedIndicator) throw new Error("Test upstream unavailable");
-    assert.equal(url.searchParams.get("mrnev"), "1");
+    assert.equal(url.searchParams.get("mrnev"), code === "SP.POP.TOTL" ? "2" : "1");
     return Response.json([{ pages: 1 }, [
       { countryiso3code: "TST", date: "2022", value: 12, country: { value: "Test country" } },
       { countryiso3code: "TST", date: "2020", value: 9 },
@@ -44,6 +44,8 @@ test("qisman natija va issiq kesh", async () => {
     assert.equal(response.status, 200);
     assert.equal(body.sourceStatus["AG.LND.FRST.ZS"].state, "unavailable");
     assert.equal(body.countries.TST["SP.POP.TOTL"].year, "2022");
+    assert.equal(body.countries.TST["SP.POP.TOTL"].populationTrend.previousYear, "2020");
+    assert.ok(body.countries.TST["SP.POP.TOTL"].populationTrend.ratePerSecond > 0);
     assert.equal(body.countries.WLD, undefined);
     assert.equal(body.populationClock.population, 1000);
     const count = fixture.calls.length;
@@ -119,11 +121,12 @@ test("mamlakat paneli barcha indikatorlarni chiqaradi", async () => {
     unit:"%", name:{uz:code}
   }]));
   const context = {
-    $:get, INDICATOR_CODES:codes, indicatorMeta:indicators, currentLang:"uz",
+    $:get, INDICATOR_CODES:codes, indicatorMeta:indicators, currentLang:"uz", selectedFeature:null,
     ecoData:{countryInfo:{UZB:{iso2Code:"UZ"}}},
     isoCode:()=>"UZB", countryName:()=>"O‘zbekiston", localizeRegion:v=>v,
     localizeCapital:v=>v, localizeIncome:v=>v, tr:v=>v, fmt:String,
-    escapeHTML:String, valueFor:()=>({value:12,year:"2022"})
+    escapeHTML:String, valueFor:()=>({value:12,year:"2022"}),
+    updateCountryPopulationCounter:()=>{}
   };
   runInNewContext(panel.replace(/\n    const searchInput$/, "") + "\nrenderCountryPanel({properties:{}});", context);
   assert.equal(get("country-name").textContent, "O‘zbekiston");
@@ -154,4 +157,21 @@ test("Census mavjud bo‘lmaganda World Bank yillik hisoblagichi", async () => {
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test("mamlakat hisoblagichi kamayishni ham ko‘rsatadi", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const counter = html.match(/function updateCountryPopulationCounter\(\) \{[\s\S]*?\n    }/)?.[0];
+  assert.ok(counter);
+  const elements = {};
+  runInNewContext(counter + "\nupdateCountryPopulationCounter();", {
+    selectedFeature:{}, INDICATOR_CODES:{population:"p"}, currentLang:"uz",
+    valueFor:()=>({value:100, year:"2022", populationTrend:{
+      baseTimestamp:1, previousYear:"2020", ratePerSecond:-1
+    }}),
+    Date:{now:()=>11000}, fmt:value=>String(value),
+    $:id=>elements[id] ||= {}
+  });
+  assert.equal(elements["country-population"].textContent, "90");
+  assert.equal(elements["country-population-year"].textContent, "Taxmin · 2020–2022");
 });
