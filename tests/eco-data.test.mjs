@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
 
 // Faqat test uchun sun’iy javoblar. Ishlab chiqarish ma’lumotlariga qo‘shilmaydi.
 function fixtureFetch({ failedIndicator = null } = {}) {
@@ -80,4 +82,51 @@ test("parallel so‘rovlar va vaqtincha eskirgan kesh", async () => {
     globalThis.fetch = originalFetch;
     Date.now = originalNow;
   }
+});
+
+test("o‘zbekcha mamlakat nomlari brauzer tiliga bog‘liq emas", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const names = html.match(/const UZ_COUNTRY_NAMES = .*?;/)?.[0];
+  const otherNames = html.match(/const COUNTRY_NAMES = .*?;/)?.[0];
+  const localizer = html.match(/const localizedCountryName = [\s\S]*?\n    };/)?.[0];
+  assert.ok(names && otherNames && localizer);
+  const result = runInNewContext(`${names}\n${otherNames}\n${localizer}\n[localizedCountryName("UZ"), localizedCountryName("DE"), localizedCountryName("RU")]`, {
+    currentLang: "uz"
+  });
+  assert.deepEqual(Array.from(result), ["O‘zbekiston", "Germaniya", "Rossiya"]);
+  for (const [language, expected] of [["en","Uzbekistan"], ["ru","Узбекистан"]]) {
+    assert.equal(runInNewContext(`${names}\n${otherNames}\n${localizer}\nlocalizedCountryName("UZ")`, {
+      currentLang: language
+    }), expected);
+  }
+});
+
+test("mamlakat paneli barcha indikatorlarni chiqaradi", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const panel = html.match(/function renderCountryPanel\(feature\) \{[\s\S]*?\n    }\n\n    const searchInput/)?.[0];
+  assert.ok(panel);
+  const ids = new Set(Array.from(html.matchAll(/\bid="([^"]+)"/g), match => match[1]));
+  const elements = new Map();
+  const get = id => {
+    assert.ok(ids.has(id), `HTML elementi topilmadi — ${id}`);
+    if (!elements.has(id)) elements.set(id, {});
+    return elements.get(id);
+  };
+  const codes = {
+    population:"p", surfaceArea:"a", co2:"c", forest:"f", pm25:"m", water:"w", renewable:"r"
+  };
+  const indicators = Object.fromEntries(Object.values(codes).map(code => [code, {
+    unit:"%", name:{uz:code}
+  }]));
+  const context = {
+    $:get, INDICATOR_CODES:codes, indicatorMeta:indicators, currentLang:"uz",
+    ecoData:{countryInfo:{UZB:{iso2Code:"UZ"}}},
+    isoCode:()=>"UZB", countryName:()=>"O‘zbekiston", localizeRegion:v=>v,
+    localizeCapital:v=>v, localizeIncome:v=>v, tr:v=>v, fmt:String,
+    escapeHTML:String, valueFor:()=>({value:12,year:"2022"})
+  };
+  runInNewContext(panel.replace(/\n    const searchInput$/, "") + "\nrenderCountryPanel({properties:{}});", context);
+  assert.equal(get("country-name").textContent, "O‘zbekiston");
+  assert.ok(get("country-pm").textContent.includes("12"));
+  assert.ok(get("country-renewable").textContent.includes("12"));
 });
