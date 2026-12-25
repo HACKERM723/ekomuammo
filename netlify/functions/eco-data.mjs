@@ -65,8 +65,41 @@ const INDICATORS = {
 };
 
 const WORLD_BANK_BASE = "https://api.worldbank.org/v2";
-const PER_PAGE = 20000;
+const PER_PAGE = 1000;
 const MAX_PAGES = 10;
+const FRESH_MS = 60 * 60 * 1000;
+const STALE_MS = 24 * FRESH_MS;
+// Netlify instansiyasi qayta ishlatilganda kesh ham saqlanadi.
+const resourceCache = new Map();
+const pendingResources = new Map();
+
+async function cachedResource(key, load) {
+  const previous = resourceCache.get(key);
+  const now = Date.now();
+  if (previous && now - previous.updatedAt < FRESH_MS) {
+    return { data: previous.data, updatedAt: previous.updatedAt, stale: false };
+  }
+  if (pendingResources.has(key)) return pendingResources.get(key);
+  const pending = (async () => {
+    try {
+      const data = await load();
+      const entry = { data, updatedAt: Date.now() };
+      resourceCache.set(key, entry);
+      return { ...entry, stale: false };
+    } catch (error) {
+      if (previous && now - previous.updatedAt < STALE_MS) {
+        return { ...previous, stale: true };
+      }
+      throw error;
+    }
+  })();
+  pendingResources.set(key, pending);
+  try {
+    return await pending;
+  } finally {
+    pendingResources.delete(key);
+  }
+}
 
 function jsonResponse(
   body,
@@ -194,6 +227,7 @@ async function fetchWorldBankPage(indicator, page) {
 
   url.searchParams.set("format", "json");
   url.searchParams.set("per_page", String(PER_PAGE));
+  url.searchParams.set("mrnev", "1");
   url.searchParams.set("page", String(page));
 
   const response = await fetch(url, {
@@ -209,7 +243,7 @@ async function fetchWorldBankPage(indicator, page) {
 
   const payload = await response.json();
 
-  if (!Array.isArray(payload) || !payload[0]) {
+  if (!Array.isArray(payload) || !payload[0] || payload[0].message) {
     throw new Error(
       `Unexpected World Bank response: ${indicator}`
     );
@@ -318,19 +352,45 @@ export default async (request) => {
 
   try {
     // Rasmiy mamlakat katalogi: poytaxt, mintaqa, daromad toifasi va ISO kodlari.
-    const countryInfo = await fetchCountryCatalog();
+    const catalog = await cachedResource("catalog", fetchCountryCatalog).catch(() => null);
+    const countryInfo = catalog?.data || {};
     const validCountryCodes = new Set(Object.keys(countryInfo));
 
     const indicatorEntries = Object.entries(INDICATORS);
 
     // Barcha indikatorlar va Census Bureau global aholi bahosini parallel olish.
-    const [fetched, populationClock] = await Promise.all([
-      Promise.all(indicatorEntries.map(async ([code]) => {
-        const records = await fetchIndicator(code);
-        return [code, latestByCountry(records, validCountryCodes)];
+    const [results, clockResult] = await Promise.all([
+      Promise.allSettled(indicatorEntries.map(async ([code]) => {
+        if (!catalog) throw new Error("Country catalog unavailable");
+        const result = await cachedResource(code, async () =>
+          latestByCountry(await fetchIndicator(code), validCountryCodes)
+        );
+        return [code, result];
       })),
-      fetchWorldPopulationClock()
+      cachedResource("populationClock", async () => {
+        const clock = await fetchWorldPopulationClock();
+        if (!clock) throw new Error("Population clock unavailable");
+        return clock;
+      }).catch(() => null)
     ]);
+
+    const fetched = [];
+    const sourceStatus = {};
+    for (let i = 0; i < results.length; i++) {
+      const result = results[i];
+      const code = indicatorEntries[i][0];
+      if (result.status === "fulfilled") {
+        const [, resource] = result.value;
+        fetched.push([code, resource.data]);
+        sourceStatus[code] = {
+          state: resource.stale ? "stale" : "available",
+          fetchedAt: new Date(resource.updatedAt).toISOString()
+        };
+      } else {
+        sourceStatus[code] = { state: "unavailable", fetchedAt: null };
+      }
+    }
+    const populationClock = clockResult?.data || null;
 
     const countries = {};
     for (const [indicatorCode, countryValues] of fetched) {
@@ -351,11 +411,17 @@ export default async (request) => {
 
     const countryCount = Object.keys(countries).length;
 
+    const incomplete = !catalog || catalog.stale || Boolean(clockResult?.stale) ||
+      !populationClock || Object.values(sourceStatus).some(s => s.state !== "available");
     return jsonResponse({
       success: true,
       source: "World Bank",
       fetchedAt: new Date().toISOString(),
       refreshIntervalSeconds: 3600,
+      sourceStatus,
+      catalogStale: Boolean(catalog?.stale),
+      catalogUnavailable: !catalog,
+      populationClockStale: Boolean(clockResult?.stale),
       coverageNote:
         "Latest available observation per country and indicator. Observation years may differ. Missing values are not estimated.",
       validCountryCount: validCountryCodes.size,
@@ -364,7 +430,9 @@ export default async (request) => {
       countryInfo,
       populationClock,
       countries
-    });
+    }, 200, incomplete
+      ? "public, max-age=60, s-maxage=60"
+      : "public, max-age=3600, s-maxage=3600");
   } catch (error) {
     console.error("EcoProblem eco-data error:", error);
 
@@ -372,10 +440,6 @@ export default async (request) => {
       {
         success: false,
         error: "Environmental data could not be loaded.",
-        detail:
-          error instanceof Error
-            ? error.message
-            : "Unknown error"
       },
       502,
       "no-store"
