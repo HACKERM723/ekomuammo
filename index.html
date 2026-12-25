@@ -1300,6 +1300,20 @@
         sourceLines.length
           ? sourceLines.join("")
           : escapeHTML(tr("missing"));
+      updateCountryPopulationCounter();
+    }
+
+    function updateCountryPopulationCounter() {
+      if (!selectedFeature) return;
+      const item = valueFor(selectedFeature, INDICATOR_CODES.population);
+      const trend = item?.populationTrend;
+      if (!trend || !Number.isFinite(trend.ratePerSecond) ||
+          !Number.isFinite(trend.baseTimestamp)) return;
+      const elapsed = Math.max(0, Date.now() / 1000 - trend.baseTimestamp);
+      const estimate = Math.max(0, item.value + elapsed * trend.ratePerSecond);
+      $("country-population").textContent = fmt(estimate, 0);
+      const label = {uz:"Taxmin", en:"Estimate", ru:"Оценка"}[currentLang];
+      $("country-population-year").textContent = `${label} · ${trend.previousYear}–${item.year}`;
     }
 
     const searchInput = $("country-search");
@@ -1642,6 +1656,9 @@
     setLanguage("uz");
     pageFromHash();
     startApp();
+    window.setInterval(() => {
+      if ($("page-map").classList.contains("active")) updateCountryPopulationCounter();
+    }, 1000);
   </script>
 </body>
 </html>
