@@ -525,6 +525,25 @@
       }
     };
 
+    Object.assign(translations.uz, {
+      navAI:"Ekologik maslahatchi", aiTitle:"Ekologik maslahatchi",
+      aiLead:"Mamlakat statistikasi va ekologik mavzular haqida mavjud ma’lumotlar asosida javob oling.",
+      aiPrivacy:"Maslahatchi oldindan tayyorlangan izohlar va World Bank ma’lumotlaridan foydalanadi. Savol tashqi AI xizmatiga yuborilmaydi.",
+      aiDisclaimer:"Javob mavjud ma’lumotlar va tayyor izohlarga asoslangan."
+    });
+    Object.assign(translations.en, {
+      navAI:"Environmental advisor", aiTitle:"Environmental advisor",
+      aiLead:"Explore country statistics and environmental topics using available data.",
+      aiPrivacy:"The advisor uses prepared explanations and World Bank data. Questions are not sent to an external AI service.",
+      aiDisclaimer:"Answers use available data and prepared explanations."
+    });
+    Object.assign(translations.ru, {
+      navAI:"Экологический советник", aiTitle:"Экологический советник",
+      aiLead:"Изучайте статистику стран и экологические темы на основе доступных данных.",
+      aiPrivacy:"Советник использует готовые пояснения и данные Всемирного банка. Вопросы не отправляются внешнему ИИ.",
+      aiDisclaimer:"Ответы основаны на доступных данных и готовых пояснениях."
+    });
+
     const indicatorMeta = {
       "SP.POP.TOTL": {unit:"people",name:{uz:"Aholi soni",en:"Population",ru:"Население"},description:{uz:"Mamlakatning jami aholisi.",en:"Total population of the country.",ru:"Общая численность населения страны."}},
       "AG.SRF.TOTL.K2": {unit:"km²",name:{uz:"Umumiy sirt maydoni",en:"Surface area",ru:"Общая площадь поверхности"},description:{uz:"Ichki suv havzalarini ham qamrab oladigan umumiy sirt maydoni.",en:"Total surface area, including inland water bodies.",ru:"Общая площадь поверхности, включая внутренние водоёмы."}},
@@ -1574,6 +1593,87 @@
 
       $("ai-chat").appendChild(node);
       $("ai-chat").scrollTop = $("ai-chat").scrollHeight;
+      return node;
+    }
+
+    const ADVISOR_TOPICS = [
+      {
+        match:/issiqlik oroli|heat island|теплов.*остров/i,
+        text:{
+          uz:"Shahardagi asfalt va binolar issiqlikni yutib, atrofga nisbatan haroratni oshirishi mumkin. Daraxtlar, soyali joylar va och rangli tomlar bu ta’sirni kamaytirishga yordam beradi.",
+          en:"Pavement and buildings can retain heat and raise urban temperatures. Trees, shade and reflective roofs can reduce this effect.",
+          ru:"Асфальт и здания накапливают тепло. Деревья, тень и светоотражающие крыши помогают уменьшить эффект."
+        },
+        url:"https://www.ipcc.ch/"
+      },
+      {
+        match:/iqlim|climate|климат/i,
+        text:{
+          uz:"Iqlim o‘zgarishiga issiqxona gazlari chiqindilari ta’sir qiladi. Toza energiya, energiya samaradorligi va moslashuv choralari xavflarni kamaytirishga yordam beradi.",
+          en:"Greenhouse gas emissions drive climate change. Clean energy, efficiency and adaptation can help reduce risks.",
+          ru:"Выбросы парниковых газов влияют на изменение климата. Чистая энергия, энергоэффективность и адаптация помогают снизить риски."
+        },
+        url:"https://www.ipcc.ch/"
+      },
+      {
+        match:/chiqindi|plastik|waste|plastic|отход|пластик/i,
+        text:{
+          uz:"Chiqindini kamaytirish uchun bir martalik mahsulotlardan foydalanishni qisqartiring, buyumlarni qayta ishlating va mahalliy qoidalarga muvofiq saralang.",
+          en:"Reduce waste by avoiding unnecessary single-use products, reusing items and sorting materials according to local guidance.",
+          ru:"Сокращайте использование одноразовых товаров, применяйте вещи повторно и сортируйте отходы по местным правилам."
+        },
+        url:"https://www.unep.org/plastic-pollution"
+      },
+      {
+        match:/xilma.?xillik|biodiversity|биоразнообраз/i,
+        text:{
+          uz:"Biologik xilma-xillik turlar, genlar va ekotizimlar rang-barangligini anglatadi. Yashash joylarini muhofaza qilish va tiklash muhim choradir.",
+          en:"Biodiversity includes the variety of species, genes and ecosystems. Protecting and restoring habitats helps conserve it.",
+          ru:"Биоразнообразие включает разнообразие видов, генов и экосистем. Защита и восстановление мест обитания помогают его сохранить."
+        },
+        url:"https://www.ipbes.net/"
+      }
+    ];
+
+    const ADVISOR_INDICATORS = [
+      ["SP.POP.TOTL", /aholi|population|населен|численност/i],
+      ["EN.ATM.PM25.MC.M3", /pm\s*2[.,]?5|havo|air pollution|воздух|загрязнен.*воздух/i],
+      ["EN.GHG.CO2.PC.CE.AR5", /co[₂2]|emiss|chiqindi gaz|выброс|углекисл/i],
+      ["AG.LND.FRST.ZS", /o.?rmon|forest|лес/i],
+      ["ER.H2O.FWST.ZS", /suv|water|водн|воды/i],
+      ["EG.FEC.RNEW.ZS", /qayta tiklanuvchi|renewable|возобновляем/i],
+      ["AG.SRF.TOTL.K2", /maydon|surface area|площад/i]
+    ];
+
+    function localAdvisorAnswer(question, iso) {
+      const q = normalizeSearch(question);
+      const topic = ADVISOR_TOPICS.find(entry => entry.match.test(q));
+      if (topic) return {text:topic.text[currentLang], sources:[topic.url]};
+      const codes = ADVISOR_INDICATORS.filter(([, pattern]) => pattern.test(q)).map(([code]) => code);
+      const words = {
+        uz:{missing:"Bu mamlakat uchun ushbu ko‘rsatkich mavjud emas.", year:"Yil", help:"Aholi, PM2.5, CO₂, o‘rmon, suv stressi yoki qayta tiklanuvchi energiya haqida so‘rang."},
+        en:{missing:"This indicator is unavailable for the country.", year:"Year", help:"Ask about population, PM2.5, CO₂, forests, water stress or renewable energy."},
+        ru:{missing:"Для этой страны показатель недоступен.", year:"Год", help:"Спросите о населении, PM2.5, CO₂, лесах, водном стрессе или возобновляемой энергии."}
+      }[currentLang];
+      if (!codes.length) return {text:words.help, sources:[]};
+      const lines = [];
+      const sources = [];
+      for (const code of codes) {
+        const meta = indicatorMeta[code];
+        const item = iso ? ecoData?.countries?.[iso]?.[code] : null;
+        if (item && item.value !== null && item.value !== undefined && Number.isFinite(Number(item.value))) {
+          const info = ecoData.countryInfo?.[iso];
+          const name = localizedCountryName(info?.iso2Code, info?.name || iso);
+          lines.push(name + " · " + meta.name[currentLang] + ": " + fmt(item.value, 2) +
+            " " + displayUnit(code) + " (" + words.year + ": " + item.year + ")");
+        } else if (iso) {
+          lines.push(meta.name[currentLang] + ": " + words.missing);
+        } else {
+          lines.push(meta.name[currentLang] + " — " + meta.description[currentLang]);
+        }
+        sources.push("https://data.worldbank.org/indicator/" + code);
+      }
+      return {text:lines.join("\n"), sources};
     }
 
     document.querySelectorAll(".ai-prompt").forEach(btn => {
@@ -1583,17 +1683,12 @@
       });
     });
 
-    $("ai-form").addEventListener("submit", async event => {
+    $("ai-form").addEventListener("submit", event => {
       event.preventDefault();
-
       const question = $("ai-input").value.trim();
-
       if (!question) return;
-
       $("ai-input").value = "";
-      addChatMessage(question,"user");
-      $("ai-status").textContent = tr("aiThinking");
-
+      addChatMessage(question, "user");
       const normalizedQuestion = normalizeSearch(question);
       const mentionedCountry = Object.entries(ecoData?.countryInfo || {})
         .flatMap(([code, info]) => [
@@ -1603,40 +1698,21 @@
         .filter(item => item.name.length >= 4 && normalizedQuestion.includes(item.name))
         .sort((a,b) => b.name.length - a.name.length)[0]?.code;
       const iso = $("ai-country").value || mentionedCountry || "";
-
-      try {
-        const response = await fetch("/.netlify/functions/eco-ai", {
-          method:"POST",
-          headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({
-            question, language:currentLang, country:iso,
-            observations:ecoData?.countries?.[iso] || {}
-          }),
-          signal:AbortSignal.timeout(35000)
-        });
-
-        if (response.status === 503) {
-          throw new Error("ai_not_configured");
-        }
-        if (!response.ok) {
-          throw new Error(`AI HTTP ${response.status}`);
-        }
-
-        const {answer} = await response.json();
-
-        addChatMessage(answer || tr("aiError"),"bot");
-        $("ai-status").textContent = tr("aiDisclaimer");
-
-      } catch (error) {
-        console.error("AI request error:",error);
-
-        addChatMessage(error.message === "ai_not_configured" ? {
-          uz:"AI xizmati hali sozlanmagan. Sayt egasi OpenAI API kalitini Netlify’da sozlashi kerak.",
-          en:"AI is not configured yet. The site owner needs to configure the OpenAI API key in Netlify.",
-          ru:"AI ещё не настроен. Владельцу сайта нужно указать ключ OpenAI API в Netlify."
-        }[currentLang] : tr("aiError"),"bot");
-        $("ai-status").textContent = "";
+      const result = localAdvisorAnswer(question, iso);
+      const message = addChatMessage(result.text, "bot");
+      message.style.whiteSpace = "pre-wrap";
+      for (const url of result.sources) {
+        const line = document.createElement("div");
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = url;
+        line.appendChild(link);
+        message.appendChild(line);
       }
+      $("ai-status").textContent = tr("aiDisclaimer");
+      $("ai-chat").scrollTop = $("ai-chat").scrollHeight;
     });
 
     async function startApp() {
