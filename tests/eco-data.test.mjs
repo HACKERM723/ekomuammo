@@ -130,3 +130,28 @@ test("mamlakat paneli barcha indikatorlarni chiqaradi", async () => {
   assert.ok(get("country-pm").textContent.includes("12"));
   assert.ok(get("country-renewable").textContent.includes("12"));
 });
+
+test("Census mavjud bo‘lmaganda World Bank yillik hisoblagichi", async () => {
+  const original = globalThis.fetch;
+  const fixture = fixtureFetch();
+  globalThis.fetch = async input => {
+    const url = new URL(input);
+    if (url.hostname.includes("census.gov")) throw new Error("Test unavailable");
+    if (url.pathname.includes("/country/WLD/")) {
+      return Response.json([{pages:1}, [
+        {date:"2024", value:1100}, {date:"2023", value:1000}
+      ]]);
+    }
+    return fixture.fetch(input);
+  };
+  try {
+    const { default: handler } = await import("../netlify/functions/eco-data.mjs?world-clock");
+    const body = await (await handler(new Request("https://example.test/"))).json();
+    assert.equal(body.populationClock.mode, "annual-extrapolation");
+    assert.equal(body.populationClock.population, 1100);
+    assert.ok(body.populationClock.ratePerSecond > 0);
+    assert.equal(body.populationClock.sourceDate, "2024");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
