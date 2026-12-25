@@ -270,8 +270,8 @@
             <span><strong data-i18n="populationRateLabel">Taxminiy sof o‘sish:</strong> <span id="world-population-rate">—</span></span>
             <span><strong data-i18n="populationUpdatedLabel">Manba yangilagan vaqt:</strong> <span id="world-population-updated">—</span></span>
           </div>
-          <p class="population-method" data-i18n="populationMethodNote">Bu jonli sanash emas, rasmiy demografik ma’lumotlarga asoslangan taxminiy hisoblagich.</p>
-          <a class="population-source" href="https://www.census.gov/popclock/world" target="_blank" rel="noopener" data-i18n="populationSourceLabel">Manba: U.S. Census Bureau — World Population Clock ↗</a>
+          <p id="population-method" class="population-method" data-i18n="populationMethodNote">Bu jonli sanash emas, rasmiy demografik ma’lumotlarga asoslangan taxminiy hisoblagich.</p>
+          <a id="population-source" class="population-source" href="https://www.census.gov/popclock/world" target="_blank" rel="noopener" data-i18n="populationSourceLabel">Manba: U.S. Census Bureau — World Population Clock ↗</a>
         </article>
         <div class="grid grid-4">
           <article class="glass card"><div class="small" data-i18n="homeCountries">Ma’lumot kelgan davlatlar</div><div class="metric" id="home-country-count">—</div><div class="small" data-i18n="homeCountriesHint">World Bank API javobidagi mamlakatlar</div></article>
@@ -668,6 +668,70 @@
     };
 
     const CAPITAL_TRANSLATIONS = {
+      "Nouakchott": { uz:"Nuakshot", ru:"Нуакшот", en:"Nouakchott" },
+      "Nouakchott, Mauritania": { uz:"Nuakshot", ru:"Нуакшот", en:"Nouakchott" },
+      "Almaty": { uz:"Olmaota", ru:"Алматы", en:"Almaty" },
+      "Bishkek": { uz:"Bishkek", ru:"Бишкек", en:"Bishkek" },
+      "Dushanbe": { uz:"Dushanbe", ru:"Душанбе", en:"Dushanbe" },
+      "Ashgabat": { uz:"Ashxobod", ru:"Ашхабад", en:"Ashgabat" },
+      "Kabul": { uz:"Kobul", ru:"Кабул", en:"Kabul" },
+      "Islamabad": { uz:"Islomobod", ru:"Исламабад", en:"Islamabad" },
+      "Dhaka": { uz:"Dakka", ru:"Дакка", en:"Dhaka" },
+      "Kathmandu": { uz:"Katmandu", ru:"Катманду", en:"Kathmandu" },
+      "Bangkok": { uz:"Bangkok", ru:"Бангкок", en:"Bangkok" },
+      "Hanoi": { uz:"Hanoy", ru:"Ханой", en:"Hanoi" },
+      "Jakarta": { uz:"Jakarta", ru:"Джакарта", en:"Jakarta" },
+      "Manila": { uz:"Manila", ru:"Манила", en:"Manila" },
+      "Kuala Lumpur": { uz:"Kuala-Lumpur", ru:"Куала-Лумпур", en:"Kuala Lumpur" },
+      "Singapore": { uz:"Singapur", ru:"Сингапур", en:"Singapore" },
+      "Ulaanbaatar": { uz:"Ulan-Bator", ru:"Улан-Батор", en:"Ulaanbaatar" },
+      "Pyongyang": { uz:"Pxenyan", ru:"Пхеньян", en:"Pyongyang" },
+      "Doha": { uz:"Doha", ru:"Доха", en:"Doha" },
+      "Kuwait City": { uz:"Quvayt", ru:"Эль-Кувейт", en:"Kuwait City" },
+      "Muscat": { uz:"Maskat", ru:"Маскат", en:"Muscat" },
+      "Damascus": { uz:"Damashq", ru:"Дамаск", en:"Damascus" },
+      "Beirut": { uz:"Bayrut", ru:"Бейрут", en:"Beirut" },
+      "Amman": { uz:"Amman", ru:"Амман", en:"Amman" },
+      "Bishkek City": { uz:"Bishkek", ru:"Бишкек", en:"Bishkek" },
+      "Berlin, Germany": { uz:"Berlin", ru:"Берлин", en:"Berlin" },
+      "Vienna": { uz:"Vena", ru:"Вена", en:"Vienna" },
+      "Prague": { uz:"Praga", ru:"Прага", en:"Prague" },
+      "Warsaw": { uz:"Varshava", ru:"Варшава", en:"Warsaw" },
+      "Budapest": { uz:"Budapesht", ru:"Будапешт", en:"Budapest" },
+      "Bucharest": { uz:"Buxarest", ru:"Бухарест", en:"Bucharest" },
+      "Sofia": { uz:"Sofiya", ru:"София", en:"Sofia" },
+      "Athens": { uz:"Afina", ru:"Афины", en:"Athens" },
+      "Lisbon": { uz:"Lissabon", ru:"Лиссабон", en:"Lisbon" },
+      "Brussels": { uz:"Bryussel", ru:"Брюссель", en:"Brussels" },
+      "Amsterdam": { uz:"Amsterdam", ru:"Амстердам", en:"Amsterdam" },
+      "Copenhagen": { uz:"Kopengagen", ru:"Копенгаген", en:"Copenhagen" },
+      "Stockholm": { uz:"Stokgolm", ru:"Стокгольм", en:"Stockholm" },
+      "Oslo": { uz:"Oslo", ru:"Осло", en:"Oslo" },
+      "Helsinki": { uz:"Xelsinki", ru:"Хельсинки", en:"Helsinki" },
+      "Dublin": { uz:"Dublin", ru:"Дублин", en:"Dublin" },
+      "Istanbul": { uz:"Istanbul", ru:"Стамбул", en:"Istanbul" },
+      "Minsk": { uz:"Minsk", ru:"Минск", en:"Minsk" },
+      "Chișinău": { uz:"Kishinyov", ru:"Кишинёв", en:"Chișinău" },
+      "Chisinau": { uz:"Kishinyov", ru:"Кишинёв", en:"Chisinau" },
+      "Belgrade": { uz:"Belgrad", ru:"Белград", en:"Belgrade" },
+      "Zagreb": { uz:"Zagreb", ru:"Загреб", en:"Zagreb" },
+      "Tirana": { uz:"Tirana", ru:"Тирана", en:"Tirana" },
+      "Rabat": { uz:"Rabot", ru:"Рабат", en:"Rabat" },
+      "Algiers": { uz:"Jazoir", ru:"Алжир", en:"Algiers" },
+      "Tunis": { uz:"Tunis", ru:"Тунис", en:"Tunis" },
+      "Dakar": { uz:"Dakar", ru:"Дакар", en:"Dakar" },
+      "Bamako": { uz:"Bamako", ru:"Бамако", en:"Bamako" },
+      "Abuja": { uz:"Abuja", ru:"Абуджа", en:"Abuja" },
+      "Accra": { uz:"Akkra", ru:"Аккра", en:"Accra" },
+      "Nairobi": { uz:"Nayrobi", ru:"Найроби", en:"Nairobi" },
+      "Addis Ababa": { uz:"Addis-Abeba", ru:"Аддис-Абеба", en:"Addis Ababa" },
+      "Pretoria": { uz:"Pretoriya", ru:"Претория", en:"Pretoria" },
+      "Brasilia": { uz:"Brazilia", ru:"Бразилиа", en:"Brasilia" },
+      "Buenos Aires": { uz:"Buenos-Ayres", ru:"Буэнос-Айрес", en:"Buenos Aires" },
+      "Mexico City": { uz:"Mexiko", ru:"Мехико", en:"Mexico City" },
+      "Ottawa": { uz:"Ottava", ru:"Оттава", en:"Ottawa" },
+      "Canberra": { uz:"Kanberra", ru:"Канберра", en:"Canberra" },
+      "Wellington": { uz:"Vellington", ru:"Веллингтон", en:"Wellington" },
       "Moscow": { uz: "Moskva", ru: "Москва", en: "Moscow" },
       "Beijing": { uz: "Pekin", ru: "Пекин", en: "Beijing" },
       "Tokyo": { uz: "Tokio", ru: "Токио", en: "Tokyo" },
@@ -696,13 +760,13 @@
     };
 
     const localizeRegion = (value) =>
-      REGION_TRANSLATIONS[value]?.[currentLang] || value || "—";
+      REGION_TRANSLATIONS[String(value || "").trim().replace(/ \(excluding high income\)$/i, "")]?.[currentLang] || value || "—";
 
     const localizeIncome = (value) =>
       INCOME_TRANSLATIONS[value]?.[currentLang] || value || tr("missing");
 
     const localizeCapital = (value) =>
-      CAPITAL_TRANSLATIONS[value]?.[currentLang] || value || tr("missing");
+      CAPITAL_TRANSLATIONS[String(value || "").trim()]?.[currentLang] || value || tr("missing");
 
     // YANGILANDI: GeoJSON va World Bank ISO-3 kodlarini moslashtirish.
     const isoCode = (feature) => {
@@ -881,6 +945,16 @@
     function updateWorldPopulationCounter() {
       const counter = $("world-population-counter");
       const clock = ecoData?.populationClock;
+      const annual = clock?.mode === "annual-extrapolation";
+      $("population-method").textContent = annual ? {
+        uz:"Taxmin World Bank’ning oxirgi ikki yillik qiymati orasidagi o‘rtacha o‘zgarishga asoslangan. Haqiqiy joriy aholi soni farq qilishi mumkin.",
+        en:"Estimate extrapolated from the change between the latest two annual World Bank observations. The actual current population may differ.",
+        ru:"Оценка на основе среднего изменения между двумя последними годовыми значениями Всемирного банка. Фактическая численность может отличаться."
+      }[currentLang] : tr("populationMethodNote");
+      $("population-source").href = clock?.sourceUrl || "https://www.census.gov/popclock/world";
+      $("population-source").textContent = annual
+        ? {uz:"Manba: World Bank — Population, total ↗", en:"Source: World Bank — Population, total ↗", ru:"Источник: Всемирный банк — Population, total ↗"}[currentLang]
+        : tr("populationSourceLabel");
 
       if (!clock || !Number.isFinite(populationBase)) {
         counter.textContent = "—";
@@ -893,8 +967,8 @@
       const estimatedNow = populationBase + elapsedSeconds * populationRatePerSecond;
       counter.textContent = formatPopulation(estimatedNow);
       const dailyRate = populationRatePerSecond * 86400;
-      $("world-population-rate").textContent = `${formatPopulation(dailyRate)} / ${currentLang === "ru" ? "день" : currentLang === "en" ? "day" : "kun"}`;
-      $("world-population-updated").textContent = new Date(populationBaseTimestamp).toLocaleString(
+      $("world-population-rate").textContent = `${new Intl.NumberFormat(currentLang).format(Math.round(dailyRate))} / ${currentLang === "ru" ? "день" : currentLang === "en" ? "day" : "kun"}`;
+      $("world-population-updated").textContent = annual ? clock.sourceDate : new Date(populationBaseTimestamp).toLocaleString(
         currentLang === "uz" ? "uz-UZ" : currentLang === "ru" ? "ru-RU" : "en-US"
       );
     }
