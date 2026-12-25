@@ -7,14 +7,26 @@
   <meta name="google-site-verification" content="rvsbQGcccgQ-LHyNWUMOKoUuWqwKbLlHNUV6Z-koECM">
   <title>EcoProblem — Global Environmental Data</title>
   <meta name="description" content="EcoProblem — global ekologik va demografik ma’lumotlarni rasmiy manbalardan kuzatish platformasi.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EcoProblem">
+  <meta property="og:title" content="EcoProblem — Global Environmental Data">
+  <meta property="og:description" content="Mamlakatlar kesimida ekologik ko‘rsatkichlarni rasmiy manbalar asosida o‘rganing va taqqoslang.">
+  <meta name="twitter:card" content="summary">
   <meta name="keywords" content="EcoProblem, ecology, global environmental data, country statistics, World Bank, PM2.5, CO2, forests, water stress">
   <meta name="theme-color" content="#07111f">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/globe.gl"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    .flex{display:flex}.flex-wrap{flex-wrap:wrap}.gap-2{gap:8px}
+    :focus-visible{outline:2px solid #5cdcff;outline-offset:3px}
+    @media(max-width:440px){
+      .grid-4{grid-template-columns:1fr}
+      .map-legend{max-width:calc(100% - 20px)}
+      .chat-area{height:320px}
+      #ai-form{flex-wrap:wrap}
+      #ai-form .field{flex:1 1 100%}
+    }
     :root{--green:#10b981;--bg:#07111f;--panel:rgba(12,22,39,.92);--muted:#94a3b8}
     *{box-sizing:border-box}
     html,body{margin:0;min-height:100%;font-family:Inter,sans-serif;background:var(--bg);color:#f8fafc}
@@ -210,6 +222,11 @@
       #app,#eco-sidebar.open ~ #app{margin-left:0!important}
       .topbar{padding-left:75px}
     }
+    @media(max-width:440px){
+      .grid-4{grid-template-columns:1fr}
+      #ai-form{flex-wrap:wrap}
+      #ai-form .field{flex:1 1 100%}
+    }
 
   </style>
 </head>
@@ -256,7 +273,7 @@
         </article>
         <div class="grid grid-4">
           <article class="glass card"><div class="small" data-i18n="homeCountries">Ma’lumot kelgan davlatlar</div><div class="metric" id="home-country-count">—</div><div class="small" data-i18n="homeCountriesHint">World Bank API javobidagi mamlakatlar</div></article>
-          <article class="glass card"><div class="small" data-i18n="homeIndicators">Ko‘rsatkichlar</div><div class="metric" id="home-indicator-count">6</div><div class="small" data-i18n="homeIndicatorsHint">Har birining yili alohida ko‘rsatiladi</div></article>
+          <article class="glass card"><div class="small" data-i18n="homeIndicators">Ko‘rsatkichlar</div><div class="metric" id="home-indicator-count">7</div><div class="small" data-i18n="homeIndicatorsHint">Har birining yili alohida ko‘rsatiladi</div></article>
           <article class="glass card"><div class="small" data-i18n="homeSource">Asosiy ma’lumot manbasi</div><div class="metric" style="font-size:22px">World Bank</div><div class="small" data-i18n="homeSourceHint">Ochiq xalqaro ma’lumotlar API</div></article>
           <article class="glass card"><div class="small" data-i18n="homeUpdated">Oxirgi yuklanish</div><div class="metric" id="home-updated" style="font-size:17px">—</div><div class="small" data-i18n="homeUpdatedHint">Sayt ma’lumotni so‘ragan vaqt</div></article>
         </div>
@@ -273,6 +290,7 @@
           <article class="glass card"><h3 data-i18n="principleDelay">Yangilanish vaqti</h3><p class="small" data-i18n="principleDelayText">API muntazam tekshiriladi, ammo yangi statistik yil e’lon qilinishi kechikishi mumkin.</p></article>
         </div>
         <div id="global-data-status" class="success-note" style="margin-top:18px">Ma’lumotlar yuklanmoqda…</div>
+        <button id="retry-data" type="button" class="btn hidden" style="margin-top:10px" data-i18n="retryData">Qayta yuklash</button>
       </section>
 
       <section id="page-map" class="page">
@@ -508,7 +526,7 @@
     const indicatorMeta = {
       "SP.POP.TOTL": {unit:"people",name:{uz:"Aholi soni",en:"Population",ru:"Население"},description:{uz:"Mamlakatning jami aholisi.",en:"Total population of the country.",ru:"Общая численность населения страны."}},
       "AG.SRF.TOTL.K2": {unit:"km²",name:{uz:"Umumiy sirt maydoni",en:"Surface area",ru:"Общая площадь поверхности"},description:{uz:"Ichki suv havzalarini ham qamrab oladigan umumiy sirt maydoni.",en:"Total surface area, including inland water bodies.",ru:"Общая площадь поверхности, включая внутренние водоёмы."}},
-      "EN.GHG.CO2.PC.CE.AR5": {unit:"t CO₂e/kishi",name:{uz:"CO₂ chiqindisi / kishi",en:"CO₂ emissions / capita",ru:"Выбросы CO₂ / на человека"},description:{uz:"Aholi jon boshiga CO₂ ekvivalenti chiqindilari.",en:"CO₂-equivalent emissions per person.",ru:"Выбросы в эквиваленте CO₂ на человека."}},
+      "EN.GHG.CO2.PC.CE.AR5": {unit:"t CO₂e/kishi",name:{uz:"CO₂ chiqindisi / kishi",en:"CO₂ emissions / capita",ru:"Выбросы CO₂ / на человека"},description:{uz:"Yer foydalanishi va o‘rmon xo‘jaligi chiqarib tashlangan jon boshiga CO₂ emissiyasi, t CO₂e.",en:"CO₂ emissions excluding land use, land-use change and forestry, per capita (t CO₂e).",ru:"Выбросы CO₂ на человека без учёта землепользования и лесного хозяйства, т CO₂e."}},
       "AG.LND.FRST.ZS": {unit:"%",name:{uz:"O‘rmonlar ulushi",en:"Forest area",ru:"Доля лесов"},description:{uz:"O‘rmon maydonining umumiy quruqlik maydoniga nisbati.",en:"Forest area as a share of land area.",ru:"Площадь лесов в процентах от площади суши."}},
       "EN.ATM.PM25.MC.M3": {unit:"µg/m³",name:{uz:"PM2.5 ta’sirlanishi",en:"PM2.5 exposure",ru:"Воздействие PM2.5"},description:{uz:"Aholi vazniga ko‘ra hisoblangan yillik o‘rtacha PM2.5 ta’sirlanishi; AQI emas.",en:"Population-weighted annual mean PM2.5 exposure; not AQI.",ru:"Среднегодовое воздействие PM2.5 с учётом населения; не AQI."}},
       "ER.H2O.FWST.ZS": {unit:"%",name:{uz:"Suv stressi",en:"Water stress",ru:"Водный стресс"},description:{uz:"Chuchuk suv olishning mavjud qayta tiklanuvchi resurslarga nisbati.",en:"Freshwater withdrawals relative to available renewable resources.",ru:"Забор пресной воды относительно доступных возобновляемых ресурсов."}},
@@ -521,9 +539,47 @@
     let selectedFeature = null;
     let globe = null;
     let hoverFeature = null;
+    let mapLoadPromise = null;
+    let dataLoadPromise = null;
+
+    function loadMap() {
+      if (mapLoadPromise) return mapLoadPromise;
+      mapLoadPromise = (async () => {
+        const loadGlobe = () => new Promise((resolve, reject) => {
+          if (typeof Globe === "function") return resolve();
+          const script = document.createElement("script");
+          script.src = "https://unpkg.com/globe.gl";
+          script.onload = resolve;
+          script.onerror = () => {
+            script.remove();
+            reject(new Error("Globe library unavailable"));
+          };
+          document.head.appendChild(script);
+        });
+        await Promise.all([loadGlobe(), loadGeoJSON()]);
+        initGlobe();
+        if (globe) globe.polygonsData(countries);
+      })().catch(error => {
+        mapLoadPromise = null;
+        console.error("Map loading failed:", error);
+        $("globeViz").textContent = tr("loadError");
+      });
+      return mapLoadPromise;
+    }
 
     const $ = (id) => document.getElementById(id);
     const tr = (key) => translations[currentLang][key] || translations.uz[key] || key;
+    function displayUnit(code) {
+      if (code === INDICATOR_CODES.population) {
+        return {uz:"kishi",en:"people",ru:"человек"}[currentLang];
+      }
+      return indicatorMeta[code]?.unit || "";
+    }
+
+    function normalizeSearch(value) {
+      return String(value || "").toLocaleLowerCase()
+        .normalize("NFKC").replace(/[‘’ʻʼ']/g, "").trim();
+    }
 
     const fmt = (value, maximumFractionDigits = 2) => {
       if (value === null || value === undefined || !Number.isFinite(Number(value))) {
@@ -646,15 +702,17 @@
         p.WB_A3,
         p.ISO_A3_EH,
         p.ISO_A3,
-        p.ADM0_A3,
-        p.SOV_A3
+        p.ADM0_A3
       ];
 
-      return candidates.find(code =>
+      const valid = candidates.filter(code =>
         typeof code === "string" &&
         /^[A-Z]{3}$/.test(code) &&
         code !== "-99"
-      ) || null;
+      );
+      return ecoData?.countryInfo
+        ? valid.find(code => ecoData.countryInfo[code]) || null
+        : valid[0] || null;
     };
 
     // YANGILANDI: bo‘sh yoki noto‘g‘ri qiymatlarni qaytarmaydi.
@@ -686,6 +744,7 @@
 
     function setPage(page) {
       if (!document.getElementById(`page-${page}`)) page = "home";
+      if (location.hash !== `#${page}`) location.hash = page;
       document.querySelectorAll(".page").forEach(el =>
         el.classList.toggle("active", el.id === `page-${page}`)
       );
@@ -697,6 +756,7 @@
       setMenuOpen(false);
 
       if (page === "map") {
+        loadMap();
         setTimeout(() => {
           if (globe) {
             globe.width($("globeViz").clientWidth)
@@ -707,6 +767,13 @@
 
       if (page === "statistics") renderStatistics();
     }
+
+    function pageFromHash() {
+      const page = location.hash.slice(1);
+      const allowed = ["home","map","statistics","problems","news","ai","about"];
+      setPage(allowed.includes(page) ? page : "home");
+    }
+    window.addEventListener("hashchange", pageFromHash);
 
     document.querySelectorAll(".nav-btn").forEach(btn =>
       btn.addEventListener("click", () => setPage(btn.dataset.page))
@@ -725,6 +792,7 @@
       sidebarBackdrop.classList.toggle("visible", open && window.innerWidth <= 640);
       menuButton.setAttribute("aria-expanded", String(open));
       menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      sidebar.inert = window.innerWidth <= 640 && !open;
     }
 
     menuButton.addEventListener("click", () =>
@@ -733,6 +801,7 @@
     sidebarBackdrop.addEventListener("click", () => setMenuOpen(false));
     window.addEventListener("resize", () => {
       const isOpen = sidebar.classList.contains("open");
+      sidebar.inert = window.innerWidth <= 640 && !isOpen;
       sidebarBackdrop.classList.toggle("visible", isOpen && window.innerWidth <= 640);
     });
     document.addEventListener("keydown", event => {
@@ -756,8 +825,19 @@
       document.querySelectorAll(".lang-btn").forEach(btn =>
         btn.classList.toggle("active", btn.dataset.lang === lang)
       );
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const label = btn.querySelector(".nav-label");
+        if (label) btn.setAttribute("aria-label", label.textContent);
+      });
 
       $("country-search").placeholder = tr("searchPlaceholder");
+      $("retry-data").textContent = {
+        uz:"Qayta yuklash", en:"Retry loading", ru:"Загрузить повторно"
+      }[lang];
+      for (const option of $("indicator-select").options) {
+        const meta = indicatorMeta[option.value];
+        if (meta) option.textContent = `${meta.name[lang]} — ${displayUnit(option.value)}`;
+      }
 
       $("ai-input").placeholder =
         lang === "uz" ? "Savolingizni yozing…" :
@@ -849,11 +929,36 @@
           `${tr("loaded")} ${countryCount ?? "—"} · ${new Date(ecoData.fetchedAt).toLocaleString()}`;
 
         $("global-data-status").className = "success-note";
+        const states = Object.values(ecoData.sourceStatus || {});
+        const unavailable = states.filter(s => s.state === "unavailable").length;
+        const stale = states.filter(s => s.state === "stale").length;
+        const incomplete = unavailable || stale || ecoData.catalogStale || ecoData.catalogUnavailable;
+        $("retry-data").classList.toggle("hidden", !incomplete);
+        if (incomplete) {
+          const warning = {
+            uz: "Ayrim ko‘rsatkichlar vaqtincha mavjud emas yoki avvalgi keshdan olindi.",
+            en: "Some indicators are temporarily unavailable or use cached data.",
+            ru: "Некоторые показатели временно недоступны или взяты из кеша."
+          }[currentLang];
+          $("global-data-status").textContent += ` · ${warning}`;
+          $("global-data-status").className = "notice";
+        }
       }
     }
 
     async function loadEcoData() {
+      if (dataLoadPromise) return dataLoadPromise;
+      dataLoadPromise = loadEcoDataOnce();
+      try {
+        return await dataLoadPromise;
+      } finally {
+        dataLoadPromise = null;
+      }
+    }
+
+    async function loadEcoDataOnce() {
       $("global-data-status").textContent = tr("loading");
+      $("retry-data").classList.add("hidden");
 
       try {
         const response = await fetch(DATA_URL, {
@@ -897,8 +1002,11 @@
         console.error("EcoProblem data error:", error);
         $("global-data-status").textContent = tr("loadError");
         $("global-data-status").className = "notice";
+        $("retry-data").classList.remove("hidden");
       }
     }
+
+    $("retry-data").addEventListener("click", loadEcoData);
 
     function profileFor(feature) {
       const iso = isoCode(feature);
@@ -1014,6 +1122,7 @@
       } catch (error) {
         console.error("GeoJSON error:", error);
         $("search-results").textContent = "Map data could not be loaded.";
+        throw error;
       }
     }
 
@@ -1093,7 +1202,7 @@
               <span>
                 ${escapeHTML(indicatorMeta[code].name[currentLang])}
                 <br>
-                <span class="small">World Bank</span>
+                <span class="small"><a href="https://data.worldbank.org/indicator/${encodeURIComponent(code)}" target="_blank" rel="noopener">World Bank</a></span>
               </span>
               <strong>${escapeHTML(item.year || "—")}</strong>
             </div>
@@ -1122,7 +1231,7 @@
         return;
       }
 
-      const q = query.toLocaleLowerCase();
+      const q = normalizeSearch(query);
 
       const found = countries.filter(f => {
         const p = f.properties || {};
@@ -1131,10 +1240,14 @@
           p.ADMIN,
           p.NAME,
           p.NAME_EN,
+          countryName(f),
+          isoCode(f),
+          ecoData?.countryInfo?.[isoCode(f)]?.capitalCity,
+          localizeCapital(ecoData?.countryInfo?.[isoCode(f)]?.capitalCity),
           p.FORMAL_EN,
           p.NAME_LONG
         ].filter(Boolean).some(name =>
-          String(name).toLocaleLowerCase().includes(q)
+          normalizeSearch(name).includes(q)
         );
       }).slice(0,10);
 
@@ -1244,9 +1357,10 @@
 
           return {
             iso,
-            name:
-              item.countryName ||
-              (mapFeature ? countryName(mapFeature) : iso),
+            name: localizedCountryName(
+              ecoData.countryInfo?.[iso]?.iso2Code,
+              item.countryName || (mapFeature ? countryName(mapFeature) : iso)
+            ),
             value:Number(item.value),
             year:item.year || "—"
           };
@@ -1294,7 +1408,7 @@
 
               <td style="padding:10px">
                 ${escapeHTML(fmt(row.value,2))}
-                ${escapeHTML(meta.unit)}
+                ${escapeHTML(displayUnit(code))}
               </td>
 
               <td style="padding:10px">
@@ -1302,7 +1416,7 @@
               </td>
 
               <td style="padding:10px">
-                World Bank
+                <a href="https://data.worldbank.org/indicator/${encodeURIComponent(code)}" target="_blank" rel="noopener">World Bank</a>
               </td>
             </tr>
           `).join("")
@@ -1423,12 +1537,7 @@
     });
 
     async function startApp() {
-      initGlobe();
-
-      await Promise.allSettled([
-        loadGeoJSON(),
-        loadEcoData()
-      ]);
+      await loadEcoData();
 
       if (countries.length && globe) {
         globe.polygonsData(countries);
@@ -1442,6 +1551,7 @@
     }
 
     setLanguage("uz");
+    pageFromHash();
     startApp();
   </script>
 </body>
