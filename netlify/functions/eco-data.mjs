@@ -260,7 +260,7 @@ async function fetchWorldBankPage(indicator, page) {
 
   url.searchParams.set("format", "json");
   url.searchParams.set("per_page", String(PER_PAGE));
-  url.searchParams.set("mrnev", "1");
+  url.searchParams.set("mrnev", indicator === "SP.POP.TOTL" ? "2" : "1");
   url.searchParams.set("page", String(page));
 
   const response = await fetch(url, {
@@ -330,7 +330,7 @@ function isCountryRecord(record, validCountryCodes) {
 }
 
 // Har bir davlat uchun eng so'nggi mavjud qiymatni tanlash
-function latestByCountry(records, validCountryCodes) {
+function latestByCountry(records, validCountryCodes, includePopulationTrend = false) {
   const latest = {};
 
   for (const record of records) {
@@ -363,6 +363,31 @@ function latestByCountry(records, validCountryCodes) {
     }
   }
 
+  if (includePopulationTrend) {
+    const previousYears = {};
+    for (const record of records) {
+      const iso = record?.countryiso3code;
+      const year = Number(record?.date);
+      const value = Number(record?.value);
+      if (!latest[iso] || record.value == null || !/^\d{4}$/.test(String(record.date)) ||
+          !Number.isFinite(value) || value <= 0 || year >= Number(latest[iso].year)) continue;
+      if (!previousYears[iso] || year > previousYears[iso].year) {
+        previousYears[iso] = { year, value };
+      }
+    }
+    for (const [iso, previous] of Object.entries(previousYears)) {
+      const current = latest[iso];
+      const baseTimestamp = Date.UTC(Number(current.year), 6, 1) / 1000;
+      const previousTimestamp = Date.UTC(previous.year, 6, 1) / 1000;
+      if (current.value > 0 && baseTimestamp > previousTimestamp) {
+        current.populationTrend = {
+          baseTimestamp,
+          previousYear: String(previous.year),
+          ratePerSecond: (current.value - previous.value) / (baseTimestamp - previousTimestamp)
+        };
+      }
+    }
+  }
   return latest;
 }
 
@@ -396,7 +421,7 @@ export default async (request) => {
       Promise.allSettled(indicatorEntries.map(async ([code]) => {
         if (!catalog) throw new Error("Country catalog unavailable");
         const result = await cachedResource(code, async () =>
-          latestByCountry(await fetchIndicator(code), validCountryCodes)
+          latestByCountry(await fetchIndicator(code), validCountryCodes, code === "SP.POP.TOTL")
         );
         return [code, result];
       })),
@@ -431,7 +456,8 @@ export default async (request) => {
         countries[iso3][indicatorCode] = {
           value: value.value,
           year: value.year,
-          countryName: value.countryName
+          countryName: value.countryName,
+          ...(value.populationTrend ? { populationTrend: value.populationTrend } : {})
         };
       }
     }
