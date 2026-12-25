@@ -175,3 +175,28 @@ test("mamlakat hisoblagichi kamayishni ham ko‘rsatadi", async () => {
   assert.equal(elements["country-population"].textContent, "90");
   assert.equal(elements["country-population-year"].textContent, "Taxmin · 2020–2022");
 });
+
+test("AI javobi Responses formatidan olinadi", async () => {
+  const { default: ai } = await import("../netlify/functions/eco-ai.mjs");
+  const originalFetch = globalThis.fetch;
+  const originalKey = process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = "test-fixture";
+  globalThis.fetch = async (_url, options) => {
+    const payload = JSON.parse(options.body);
+    assert.ok(payload.instructions.includes("Uzbek in Latin script"));
+    return Response.json({output:[{
+      type:"message", content:[{type:"output_text", text:"Sinov javobi"}]
+    }]});
+  };
+  try {
+    const response = await ai(new Request("https://example.test/", {
+      method:"POST", body:JSON.stringify({question:"PM2.5 nima?", language:"uz"})
+    }));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).answer, "Sinov javobi");
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = originalKey;
+  }
+});
