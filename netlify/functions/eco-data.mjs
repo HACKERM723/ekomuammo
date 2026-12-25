@@ -178,7 +178,7 @@ async function fetchWorldPopulationClock() {
   try {
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(15000)
+      signal: AbortSignal.timeout(5000)
     });
 
     if (!response.ok) {
@@ -217,6 +217,39 @@ async function fetchWorldPopulationClock() {
     console.warn("Census Bureau world population clock unavailable:", error);
     return null;
   }
+}
+
+// Census ishlamasa, World Bank yillik dunyo qiymatlaridan taxmin olinadi.
+async function fetchWorldBankPopulationClock() {
+  const url = new URL(`${WORLD_BANK_BASE}/country/WLD/indicator/SP.POP.TOTL`);
+  url.searchParams.set("format", "json");
+  url.searchParams.set("mrnev", "2");
+  url.searchParams.set("per_page", "10");
+  const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error("World population data unavailable");
+  const payload = await response.json();
+  if (!Array.isArray(payload?.[1])) throw new Error("Invalid population data");
+  const observations = payload[1]
+    .filter(row => row.value != null && Number.isFinite(Number(row.value)) &&
+      Number(row.value) > 0 && /^\d{4}$/.test(String(row.date)))
+    .sort((a, b) => Number(b.date) - Number(a.date));
+  const [latest, previous] = observations;
+  if (!latest || !previous || Number(latest.date) <= Number(previous.date)) {
+    throw new Error("Two population observations required");
+  }
+  const timestamp = year => Date.UTC(Number(year), 6, 1) / 1000;
+  const lastUpdated = timestamp(latest.date);
+  return {
+    population: Number(latest.value),
+    ratePerSecond: (Number(latest.value) - Number(previous.value)) /
+      (lastUpdated - timestamp(previous.date)),
+    lastUpdated,
+    sourceDate: String(latest.date),
+    source: "World Bank — World Development Indicators",
+    sourceUrl: "https://data.worldbank.org/indicator/SP.POP.TOTL",
+    methodologyUrl: "https://data.worldbank.org/indicator/SP.POP.TOTL",
+    mode: "annual-extrapolation"
+  };
 }
 
 // World Bank API'dan bitta sahifani olish
@@ -369,8 +402,7 @@ export default async (request) => {
       })),
       cachedResource("populationClock", async () => {
         const clock = await fetchWorldPopulationClock();
-        if (!clock) throw new Error("Population clock unavailable");
-        return clock;
+        return clock || await fetchWorldBankPopulationClock();
       }).catch(() => null)
     ]);
 
