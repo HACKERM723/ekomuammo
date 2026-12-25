@@ -1594,39 +1594,35 @@
       addChatMessage(question,"user");
       $("ai-status").textContent = tr("aiThinking");
 
-      const iso = $("ai-country").value;
-
-      let context = "No country selected.";
-
-      if (iso && ecoData?.countries?.[iso]) {
-        const values = ecoData.countries[iso];
-
-        const country = countries.find(f =>
-          isoCode(f) === iso
-        );
-
-        const entries = Object.entries(values).map(([code,item]) =>
-          `${indicatorMeta[code]?.name[currentLang] || code}: ${item.value} ${indicatorMeta[code]?.unit || ""} (year ${item.year})`
-        );
-
-        context = `Country: ${country ? countryName(country) : iso}. Official available indicators: ${entries.join("; ") || "none"}. Missing values must not be guessed.`;
-      }
-
-      const system = `You are an educational environmental information assistant. Answer in ${currentLang==="uz"?"Uzbek using Latin script":currentLang==="ru"?"Russian":"English"}. Be concise, distinguish facts from general explanation, never invent country statistics, and say when information is uncertain. ${context}`;
+      const normalizedQuestion = normalizeSearch(question);
+      const mentionedCountry = Object.entries(ecoData?.countryInfo || {})
+        .flatMap(([code, info]) => [
+          UZ_COUNTRY_NAMES[info.iso2Code], COUNTRY_NAMES.en[info.iso2Code],
+          COUNTRY_NAMES.ru[info.iso2Code], info.name
+        ].filter(Boolean).map(name => ({code, name:normalizeSearch(name)})))
+        .filter(item => item.name.length >= 4 && normalizedQuestion.includes(item.name))
+        .sort((a,b) => b.name.length - a.name.length)[0]?.code;
+      const iso = $("ai-country").value || mentionedCountry || "";
 
       try {
-        const endpoint =
-          `https://text.pollinations.ai/${encodeURIComponent(question)}?system=${encodeURIComponent(system)}&model=openai`;
-
-        const response = await fetch(endpoint, {
+        const response = await fetch("/.netlify/functions/eco-ai", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({
+            question, language:currentLang, country:iso,
+            observations:ecoData?.countries?.[iso] || {}
+          }),
           signal:AbortSignal.timeout(35000)
         });
 
+        if (response.status === 503) {
+          throw new Error("ai_not_configured");
+        }
         if (!response.ok) {
           throw new Error(`AI HTTP ${response.status}`);
         }
 
-        const answer = (await response.text()).trim();
+        const {answer} = await response.json();
 
         addChatMessage(answer || tr("aiError"),"bot");
         $("ai-status").textContent = tr("aiDisclaimer");
@@ -1634,7 +1630,11 @@
       } catch (error) {
         console.error("AI request error:",error);
 
-        addChatMessage(tr("aiError"),"bot");
+        addChatMessage(error.message === "ai_not_configured" ? {
+          uz:"AI xizmati hali sozlanmagan. Sayt egasi OpenAI API kalitini Netlify’da sozlashi kerak.",
+          en:"AI is not configured yet. The site owner needs to configure the OpenAI API key in Netlify.",
+          ru:"AI ещё не настроен. Владельцу сайта нужно указать ключ OpenAI API в Netlify."
+        }[currentLang] : tr("aiError"),"bot");
         $("ai-status").textContent = "";
       }
     });
